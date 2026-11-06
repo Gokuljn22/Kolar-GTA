@@ -33,6 +33,11 @@ export class VehicleSystem {
     return collideVehicle(this.state, this.shape, colliders);
   }
 
+  /** Latest simulated pose (no interpolation). */
+  current(): VehiclePose {
+    return this.pose(1);
+  }
+
   pose(alpha: number): VehiclePose {
     const s = this.state;
     return {

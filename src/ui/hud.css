@@ -1,0 +1,105 @@
+.hud {
+  position: fixed;
+  inset: 0;
+  pointer-events: none;
+  font-family: 'Segoe UI', system-ui, sans-serif;
+  color: #fff;
+  text-shadow: 0 1px 3px rgba(0, 0, 0, 0.7);
+}
+.hud-card,
+.hud-fare {
+  position: absolute;
+  padding: 10px 14px;
+  background: rgba(15, 20, 30, 0.7);
+  border-radius: 10px;
+}
+.hud-card {
+  top: 16px;
+  left: 16px;
+  max-width: 280px;
+}
+.hud-card h3 {
+  margin: 0 0 4px;
+  font-size: 12px;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: #ffd400;
+}
+.hud-objective {
+  font-size: 15px;
+}
+.hud-distance {
+  margin-top: 2px;
+  font-size: 13px;
+  opacity: 0.85;
+}
+.hud-top {
+  position: absolute;
+  top: 16px;
+  left: 50%;
+  transform: translateX(-50%);
+  text-align: center;
+}
+.hud-timer {
+  font-size: 40px;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+}
+.hud-timer.urgent {
+  color: #ff3b30;
+}
+.hud-pips {
+  display: flex;
+  gap: 6px;
+  justify-content: center;
+  margin-top: 4px;
+}
+.hud-pip {
+  width: 14px;
+  height: 14px;
+  border-radius: 3px;
+  border: 2px solid #c1492f;
+  background: transparent;
+}
+.hud-pip.full {
+  background: #c1492f;
+}
+.hud-fare {
+  right: 16px;
+  bottom: 16px;
+  text-align: right;
+}
+.hud-money {
+  font-size: 28px;
+  font-weight: 700;
+  color: #7dff9a;
+}
+.hud-speed {
+  font-size: 18px;
+}
+.hud-toasts {
+  position: absolute;
+  top: 120px;
+  left: 50%;
+  transform: translateX(-50%);
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  align-items: center;
+}
+.hud-toast {
+  padding: 8px 16px;
+  background: rgba(15, 20, 30, 0.8);
+  border-radius: 8px;
+  font-size: 16px;
+  transition: opacity 0.4s;
+}
+.hud-toast.bad {
+  background: rgba(150, 25, 25, 0.85);
+}
+.hud-toast.good {
+  background: rgba(25, 120, 50, 0.85);
+}
+.hud-toast.fade {
+  opacity: 0;
+}

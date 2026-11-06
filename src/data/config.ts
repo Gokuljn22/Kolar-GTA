@@ -27,3 +27,12 @@ export const CAMERA_CONFIG = {
   /** Position follow rate (1/s); lower = more lag. */
   followRate: 5,
 } as const;
+
+export const SAVE_CONFIG = {
+  dbName: 'kolar-gta',
+  storeName: 'save',
+  moneyKey: 'money',
+  version: 1,
+} as const;
+
+export const HUD_CONFIG = { toastMs: 3200, toastFadeMs: 400, maxToasts: 3 } as const;
