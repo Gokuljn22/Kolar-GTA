@@ -1,0 +1,26 @@
+{
+  "size": 170,
+  "range": 140,
+  "background": "#2b3a2b",
+  "town": "#3b4a37",
+  "roads": "#5b616a",
+  "highway": "#454a52",
+  "park": "#4f8a3c",
+  "lake": "#3d7fd1",
+  "border": "#10151c",
+  "borderWidth": 3,
+  "outline": "#ffffff",
+  "dot": 3.5,
+  "minRoadPx": 2,
+  "edgeMargin": 8,
+  "minRingPx": 4,
+  "arrow": { "size": 9, "color": "#ffffff", "outline": "#000000" },
+  "landmarks": {
+    "market": "#e53935",
+    "busStand": "#1e88e5",
+    "temple": "#fb8c00",
+    "dhaba": "#000000"
+  },
+  "police": { "red": "#ff3b3b", "blue": "#3b6bff", "rate": 4 },
+  "parked": "#ffd400"
+}

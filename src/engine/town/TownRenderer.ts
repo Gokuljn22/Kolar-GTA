@@ -11,7 +11,7 @@ import {
   Quaternion,
   Vector3,
 } from 'three';
-import type { Material, Mesh } from 'three';
+import type { Material } from 'three';
 import type { Part, Shape, TownDef, TownLayout } from '../../core/townTypes';
 import { createSignMesh, disposeSignMesh } from './signTexture';
 import { WindowMaterial } from './windowMaterial';
@@ -32,7 +32,7 @@ export class TownRenderer {
   private readonly material = new MeshStandardMaterial({ color: 0xffffff, flatShading: true });
   private readonly windows: WindowMaterial;
   private readonly instanced: InstancedMesh[] = [];
-  private readonly signs: Mesh[] = [];
+  private readonly signs: Group[] = [];
 
   constructor(layout: TownLayout, def: Pick<TownDef, 'windows' | 'blocks'>) {
     this.windows = new WindowMaterial(def.windows, def.blocks.floorHeight);

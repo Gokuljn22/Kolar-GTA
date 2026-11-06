@@ -1,19 +1,26 @@
 import { Game } from './app/Game';
 import { Stage } from './app/Stage';
+import { buildMinimapModel, buildMinimapWorld, MINIMAP_DEF } from './app/minimap';
 import { View } from './app/View';
 import { DEFS } from './app/defs';
 import { GameLoop } from './core/GameLoop';
 import { HUD_CONFIG, LOOP_CONFIG } from './data/config';
 import { InputManager } from './engine/input';
+import { DebugOverlay } from './ui/DebugOverlay';
 import { Hud } from './ui/Hud';
+import { Minimap } from './ui/Minimap';
 import { buildHudModel } from './ui/hudModel';
 import { PauseMenu } from './ui/PauseMenu';
 
+const MS_PER_SECOND = 1000;
 const stage = new Stage();
 const game = new Game();
 const view = new View(stage, game);
 const input = new InputManager(DEFS.controls);
 const hud = new Hud(game.bus, HUD_CONFIG);
+const minimap = new Minimap(MINIMAP_DEF, buildMinimapWorld());
+hud.attach(minimap.canvas);
+const debug = new DebugOverlay(HUD_CONFIG.debugSmoothing);
 
 let paused = false;
 const setPaused = (p: boolean): void => {
@@ -44,6 +51,7 @@ const loop = new GameLoop(
   },
   (alpha) => {
     view.render(alpha, frameDt, input.consumeDrag());
+    minimap.draw(buildMinimapModel(game, performance.now() / MS_PER_SECOND));
     const env = {
       hour: view.atmosphere.clock.hour,
       rain: view.atmosphere.weather.raining,
@@ -68,6 +76,7 @@ stage.renderer.setAnimationLoop((now: number) => {
   const real = (now - last) / 1000;
   last = now;
   if (input.consumePress('pause')) setPaused(!paused);
+  if (input.consumePress('debug')) debug.toggle();
   if (input.consumePress('rain') && !paused) view.atmosphere.weather.toggle();
   if (paused) {
     input.consumePress('horn');
@@ -75,10 +84,12 @@ stage.renderer.setAnimationLoop((now: number) => {
   }
   frameDt = paused ? 0 : real;
   loop.frame(frameDt);
+  const stats = view.renderStats;
+  debug.update(real, stats.calls, stats.triangles);
 });
 
 import.meta.hot?.dispose(() => {
   stage.renderer.setAnimationLoop(null);
-  [input, hud, pauseMenu, view, game, stage].forEach((s) => s.dispose());
+  [input, hud, minimap, debug, pauseMenu, view, game, stage].forEach((s) => s.dispose());
   loop.dispose();
 });

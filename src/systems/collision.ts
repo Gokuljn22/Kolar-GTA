@@ -10,6 +10,7 @@ export interface Hit {
 
 /** Circle vs box in the XZ plane. Returns push-out normal and depth, or null. */
 export function circleVsAabb(cx: number, cz: number, r: number, b: Aabb): Hit | null {
+  if (b.round) return circleVsDisc(cx, cz, r, b);
   const dx = cx - clamp(cx, b.minX, b.maxX);
   const dz = cz - clamp(cz, b.minZ, b.maxZ);
   const d2 = dx * dx + dz * dz;
@@ -71,4 +72,17 @@ export function pushOutCircle(
       p.z += hit.nz * hit.depth;
     }
   }
+}
+
+/** Circle vs a round collider (a disc stored as its bounding box with `round` set). */
+function circleVsDisc(cx: number, cz: number, r: number, b: Aabb): Hit | null {
+  const ox = (b.minX + b.maxX) / 2;
+  const oz = (b.minZ + b.maxZ) / 2;
+  const reach = (b.maxX - b.minX) / 2 + r;
+  const dx = cx - ox;
+  const dz = cz - oz;
+  const dist = Math.hypot(dx, dz);
+  if (dist >= reach) return null;
+  if (dist === 0) return { nx: 1, nz: 0, depth: reach };
+  return { nx: dx / dist, nz: dz / dist, depth: reach - dist };
 }

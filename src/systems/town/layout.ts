@@ -1,6 +1,7 @@
 import { DEG_TO_RAD } from '../../core/math';
 import { mulberry32, pick } from '../../core/rng';
 import type {
+  Aabb,
   BlocksDef,
   Part,
   RoadsDef,
@@ -106,6 +107,12 @@ function signPoles(s: SignSpec, def: TownDef): Part[] {
   );
 }
 
+/** The lake and its stone wall are one round collider. */
+function lakeCollider(lake: TownDef['lake']): Aabb {
+  const r = lake.bundOuter;
+  return { minX: lake.x - r, maxX: lake.x + r, minZ: lake.z - r, maxZ: lake.z + r, round: true };
+}
+
 export function generateTown(def: TownDef, signalDef?: SignalDef): TownLayout {
   const rng = mulberry32(def.seed);
   const lm = def.landmarks;
@@ -141,7 +148,7 @@ export function generateTown(def: TownDef, signalDef?: SignalDef): TownLayout {
     lamps: lights.lamps,
     trees: outskirts.trees,
     signs: def.signs,
-    colliders: parts.filter((p) => p.solid).map(toAabb),
+    colliders: [...parts.filter((p) => p.solid).map(toAabb), lakeCollider(def.lake)],
     start: { x: def.start.x, z: def.start.z, h: def.start.headingDeg * DEG_TO_RAD },
   };
 }

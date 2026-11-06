@@ -35,7 +35,13 @@ export const SAVE_CONFIG = {
   version: 1,
 } as const;
 
-export const HUD_CONFIG = { toastMs: 3200, toastFadeMs: 400, maxToasts: 3 } as const;
+export const HUD_CONFIG = {
+  toastMs: 3200,
+  toastFadeMs: 400,
+  maxToasts: 3,
+  /** How quickly the F3 fps reading follows frame time (0..1 per frame). */
+  debugSmoothing: 0.1,
+} as const;
 
 export const ORBIT_CONFIG = {
   yawSens: 0.005,

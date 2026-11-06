@@ -24,6 +24,8 @@ export interface Aabb {
   maxX: number;
   minZ: number;
   maxZ: number;
+  /** A disc inscribed in the box (centre, radius = half width) instead of the whole box. */
+  round?: boolean;
 }
 
 export interface SignSpec {
@@ -290,6 +292,25 @@ export interface OutskirtsDef {
   crownColors: string[];
 }
 
+export interface LakeDef {
+  x: number;
+  z: number;
+  radius: number;
+  /** Outer radius of the stone wall; also the collider radius. */
+  bundOuter: number;
+  bundHeight: number;
+  waterLift: number;
+  segments: number;
+  /** Texture scroll per second (u, v). */
+  scroll: number[];
+  textureRepeat: number;
+  waterColor: string;
+  waterOpacity: number;
+  bundColor: string;
+  stepColor: string;
+  steps: { count: number; width: number; depth: number; rise: number; angleDeg: number };
+}
+
 export interface TownDef {
   seed: number;
   start: { x: number; z: number; headingDeg: number };
@@ -305,6 +326,7 @@ export interface TownDef {
   windows: WindowsDef;
   streetlights: StreetlightsDef;
   outskirts: OutskirtsDef;
+  lake: LakeDef;
   signPoleWidth: number;
   signPoleInset: number;
   signPoleColor: string;

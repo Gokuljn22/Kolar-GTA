@@ -5,6 +5,7 @@ import type { PedDef, PedState } from '../core/pedTypes';
 import type { Aabb } from '../core/townTypes';
 import type { Obstacle } from '../core/trafficTypes';
 import { pushOutCircle } from './collision';
+import { CollisionGrid } from './collisionGrid';
 import { loopPoint, makeLoop, nearestOnLoop, type Loop } from './ped/loop';
 import { awayFrom, dodgeDirection, isHeadingAt, type Threat } from './ped/threats';
 
@@ -33,6 +34,9 @@ export interface Ped extends Obstacle {
   fleeZ: number;
 }
 
+/** Cell size (m) of the collider lookup grid. */
+const GRID_CELL = 16;
+
 /** The player's vehicle as seen by pedestrians: circles along its heading. */
 export interface Hitter {
   x: number;
@@ -56,12 +60,13 @@ export class PedestrianSystem {
   readonly peds: Ped[] = [];
   private readonly horns: { x: number; z: number }[] = [];
   private readonly off: () => void;
+  private readonly grid: CollisionGrid;
 
   constructor(
     private readonly def: PedDef,
     blocks: readonly { x: number; z: number }[],
     private readonly bus: EventBus<GameEvents>,
-    private readonly statics: readonly Aabb[],
+    statics: readonly Aabb[],
     private readonly rng: () => number,
     palette: { skins: readonly string[]; shirts: readonly string[]; pants: readonly string[] },
   ) {
@@ -69,6 +74,7 @@ export class PedestrianSystem {
       list[Math.floor(rng() * list.length)] as string;
     const between = (r: readonly number[]): number =>
       (r[0] ?? 0) + rng() * ((r[1] ?? 0) - (r[0] ?? 0));
+    this.grid = new CollisionGrid(statics, GRID_CELL);
     for (let i = 0; i < def.count; i++) {
       const block = blocks[i % blocks.length] as { x: number; z: number };
       const loop = makeLoop(block.x, block.z, def.loopHalf);
@@ -110,7 +116,7 @@ export class PedestrianSystem {
         this.softPush(p, ctx);
       }
       p.phase += p.speed * dt * this.def.gait.strideRate;
-      pushOutCircle(p, this.def.radius, [this.statics]);
+      pushOutCircle(p, this.def.radius, [this.grid.near(p.x, p.z, this.def.radius)]);
     }
   }
 

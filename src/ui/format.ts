@@ -29,3 +29,11 @@ export function formatClock(hour: number): string {
   const h12 = h % HOURS_PER_HALF_DAY === 0 ? HOURS_PER_HALF_DAY : h % HOURS_PER_HALF_DAY;
   return `${h12}:${String(m).padStart(2, '0')} ${h < HOURS_PER_HALF_DAY ? 'AM' : 'PM'}`;
 }
+
+const THOUSAND = 1000;
+
+/** Text for the F3 overlay. */
+export function formatDebug(fps: number, calls: number, triangles: number): string {
+  const tris = triangles >= THOUSAND ? `${(triangles / THOUSAND).toFixed(1)}k` : String(triangles);
+  return `FPS ${Math.round(fps)}  |  draw calls ${calls}  |  triangles ${tris}`;
+}

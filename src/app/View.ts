@@ -1,6 +1,7 @@
 import { ORBIT_CONFIG, CAMERA_CONFIG } from '../data/config';
 import { mulberry32 } from '../core/rng';
 import { CameraRig, type Drag } from '../engine/CameraRig';
+import { CloudView } from '../engine/CloudView';
 import { CharacterModel } from '../engine/CharacterModel';
 import { CrateView } from '../engine/CrateView';
 import { GuideArrow } from '../engine/GuideArrow';
@@ -10,6 +11,7 @@ import { PedestrianView } from '../engine/PedestrianView';
 import { PoliceView } from '../engine/PoliceView';
 import { SignalView } from '../engine/SignalView';
 import { RingView } from '../engine/RingView';
+import { LakeView } from '../engine/town/LakeView';
 import { LampView } from '../engine/town/LampView';
 import { TownRenderer } from '../engine/town/TownRenderer';
 import { TreeSway } from '../engine/town/TreeSway';
@@ -29,6 +31,8 @@ export class View {
   private readonly character = new CharacterModel(DEFS.character);
   private readonly townView: TownRenderer;
   private readonly lamps: LampView;
+  private readonly lake: LakeView;
+  private readonly clouds: CloudView;
   private readonly trees: TreeSway;
   private readonly headlight: Headlight;
   private readonly trafficPool: ModelPool<Game['traffic']['vehicles'][number]>;
@@ -56,6 +60,8 @@ export class View {
     const startView = this.vehicles[startIndex] as VehicleView;
     this.townView = new TownRenderer(game.town, DEFS.town);
     this.lamps = new LampView(game.town.lamps, DEFS.town.streetlights);
+    this.lake = new LakeView(DEFS.town.lake);
+    this.clouds = new CloudView(DEFS.env.clouds, rng);
     this.trees = new TreeSway(game.town.trees, DEFS.town.outskirts, DEFS.env.wind);
     this.headlight = new Headlight(startView.group, DEFS.env.headlight);
     this.pedView = new PedestrianView(game.peds.peds, DEFS.character.body, DEFS.ped);
@@ -77,6 +83,7 @@ export class View {
       game.bus,
       [this.townView, this.lamps, this.headlight],
       this.trees,
+      this.clouds,
       rng,
     );
     const startMax =
@@ -103,6 +110,8 @@ export class View {
     stage.scene.add(
       this.townView.group,
       this.lamps.group,
+      this.lake.group,
+      this.clouds.group,
       this.trees.group,
       ...this.vehicles.map((v) => v.group),
       this.character.group,
@@ -134,6 +143,12 @@ export class View {
   }
 
   /** Direction the camera looks; the simulation uses it for camera-relative walking. */
+  /** Draw calls and triangles of the last frame, for the F3 overlay. */
+  get renderStats(): { calls: number; triangles: number } {
+    const info = this.stage.renderer.info.render;
+    return { calls: info.calls, triangles: info.triangles };
+  }
+
   get cameraYaw(): number {
     return this.rig.yaw;
   }
@@ -189,6 +204,7 @@ export class View {
       this.ring.show(snap.target);
     }
     this.ring.update(this.elapsed);
+    this.lake.update(this.elapsed);
     this.arrow.update(target.x, target.z, snap.target.x, snap.target.z, this.elapsed);
     this.crates.update(dt);
     this.trafficPool.update();
@@ -218,6 +234,8 @@ export class View {
       this.headlight,
       this.trees,
       this.lamps,
+      this.lake,
+      this.clouds,
       this.townView,
     ].forEach((s) => s.dispose());
   }

@@ -10,7 +10,8 @@ export type Command =
   | 'rain'
   | 'pause'
   | 'run'
-  | 'enter';
+  | 'enter'
+  | 'debug';
 export type ControlMap = Record<Command, readonly string[]>;
 
 /** Pure: turn the set of held key codes into drive commands. */

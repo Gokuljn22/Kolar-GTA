@@ -2,10 +2,11 @@ import {
   BoxGeometry,
   CanvasTexture,
   Color,
-  Material,
+  Group,
   Mesh,
   MeshBasicMaterial,
   MeshStandardMaterial,
+  PlaneGeometry,
   SRGBColorSpace,
 } from 'three';
 import type { SignSpec } from '../../core/townTypes';
@@ -17,8 +18,8 @@ const FONT_FAMILY = '"Nirmala UI", "Noto Sans Kannada", "Tunga", sans-serif';
 const TEXT_FILL = 0.9;
 const LINE_HEIGHT_RATIO = 0.72;
 const BORDER_RATIO = 0.04;
-/** Index of the +z face in a BoxGeometry material array. */
-const FRONT_FACE = 4;
+/** Gap (m) between the board and its face so they never z-fight. */
+const FACE_LIFT = 0.005;
 
 /** Pure: font size so `lines` fit a canvas of this height. */
 export const lineFontSize = (canvasHeight: number, lineCount: number): number =>
@@ -57,24 +58,31 @@ function drawSign(spec: SignSpec): CanvasTexture {
   return texture;
 }
 
-/** Board with a canvas texture (Kannada + English) on its front face. */
-export function createSignMesh(spec: SignSpec): Mesh {
+/**
+ * Sign = a dark board plus a textured face plane (Kannada + English): 2 draw calls per sign,
+ * instead of the 6 a multi-material box would cost.
+ */
+export function createSignMesh(spec: SignSpec): Group {
   const texture = drawSign(spec);
-  const back = new MeshStandardMaterial({ color: new Color(BOARD_BACK_COLOR) });
-  const front = new MeshBasicMaterial({ map: texture });
-  const materials: Material[] = [back, back, back, back, back, back];
-  materials[FRONT_FACE] = front;
-  const mesh = new Mesh(new BoxGeometry(spec.w, spec.h, BOARD_THICKNESS), materials);
-  mesh.position.set(spec.x, spec.y, spec.z);
-  mesh.rotation.y = spec.rotY;
-  return mesh;
+  const board = new Mesh(
+    new BoxGeometry(spec.w, spec.h, BOARD_THICKNESS),
+    new MeshStandardMaterial({ color: new Color(BOARD_BACK_COLOR) }),
+  );
+  const face = new Mesh(new PlaneGeometry(spec.w, spec.h), new MeshBasicMaterial({ map: texture }));
+  face.position.z = BOARD_THICKNESS / 2 + FACE_LIFT;
+  const group = new Group();
+  group.add(board, face);
+  group.position.set(spec.x, spec.y, spec.z);
+  group.rotation.y = spec.rotY;
+  return group;
 }
 
-export function disposeSignMesh(mesh: Mesh): void {
-  mesh.geometry.dispose();
-  const mats = Array.isArray(mesh.material) ? mesh.material : [mesh.material];
-  for (const m of new Set(mats)) {
+export function disposeSignMesh(sign: Group): void {
+  sign.traverse((o) => {
+    if (!(o instanceof Mesh)) return;
+    o.geometry.dispose();
+    const m = o.material as MeshBasicMaterial | MeshStandardMaterial;
     if (m instanceof MeshBasicMaterial) m.map?.dispose();
     m.dispose();
-  }
+  });
 }

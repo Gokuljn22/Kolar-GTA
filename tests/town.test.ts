@@ -53,8 +53,8 @@ describe('town layout', () => {
     const s = { x: -78, z: -3, h: town.start.h, vx: 0, vz: 0, steer: 0 };
     expect(collideVehicle(s, auto.collision, town.colliders)).toBe(0);
   });
-  it('has the five landmark signs plus a welcome sign', () => {
-    expect(town.signs).toHaveLength(6);
+  it('has the five landmark signs, a welcome sign and the lake sign', () => {
+    expect(town.signs).toHaveLength(7);
   });
 });
 

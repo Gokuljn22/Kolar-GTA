@@ -274,6 +274,17 @@
       "rotY": 3.14159265,
       "bg": "#124559",
       "fg": "#ffffff"
+    },
+    {
+      "lines": ["ಕೆರೆ", "KOLAR LAKE"],
+      "x": -203,
+      "y": 4,
+      "z": 58,
+      "w": 8,
+      "h": 2.5,
+      "rotY": 1.5707963267948966,
+      "bg": "#0b5a8a",
+      "fg": "#ffffff"
     }
   ],
   "windows": {
@@ -334,5 +345,27 @@
     "crownD": 4.5,
     "crownH": 5.5,
     "crownColors": ["#2f7d3c", "#3f9148", "#5aa65a"]
+  },
+  "lake": {
+    "x": -248,
+    "z": 40,
+    "radius": 38,
+    "bundOuter": 40.5,
+    "bundHeight": 0.8,
+    "waterLift": 0.05,
+    "segments": 48,
+    "scroll": [0.02, 0.013],
+    "textureRepeat": 6,
+    "waterColor": "#3d7fd1",
+    "waterOpacity": 0.92,
+    "bundColor": "#8b8f94",
+    "stepColor": "#9a9ea3",
+    "steps": {
+      "count": 3,
+      "width": 6,
+      "depth": 1.2,
+      "rise": 0.27,
+      "angleDeg": 0
+    }
   }
 }

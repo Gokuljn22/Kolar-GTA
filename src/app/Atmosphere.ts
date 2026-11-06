@@ -3,6 +3,7 @@ import type { EventBus } from '../core/EventBus';
 import type { EnvironmentDef, EnvState } from '../core/environmentTypes';
 import type { GameEvents } from '../core/missionTypes';
 import { EnvironmentView } from '../engine/EnvironmentView';
+import { CloudView } from '../engine/CloudView';
 import { RainView } from '../engine/RainView';
 import type { TreeSway } from '../engine/town/TreeSway';
 import { DayClock } from '../systems/DayClock';
@@ -28,6 +29,7 @@ export class Atmosphere {
     bus: EventBus<GameEvents>,
     private readonly nightTargets: readonly NightTarget[],
     private readonly trees: TreeSway,
+    private readonly clouds: CloudView,
     rng: () => number,
   ) {
     this.clock = new DayClock(def.dayLength, def.startHour);
@@ -46,6 +48,7 @@ export class Atmosphere {
     this.sky.apply(this.state, focusX, focusZ, camera);
     this.rain.update(dt, this.weather.amount, camera);
     this.trees.update(this.time, this.weather.amount);
+    this.clouds.update(dt, this.state.night, this.weather.amount);
     for (const t of this.nightTargets) t.setNight(this.state.night);
   }
 

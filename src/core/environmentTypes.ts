@@ -66,6 +66,20 @@ export interface EnvironmentDef {
     color: string;
     opacity: number;
   };
+  clouds: {
+    count: number;
+    /** [min, max] puffs per cloud. */
+    blobs: number[];
+    /** Clouds wrap inside a square of this half size (m). */
+    area: number;
+    height: number[];
+    size: number[];
+    flatten: number;
+    speed: number[];
+    day: string;
+    night: string;
+    rain: string;
+  };
   wind: { amplitude: number; speed: number; rainFactor: number; phaseSpread: number };
 }
 

@@ -8,5 +8,6 @@
   "rain": ["KeyR"],
   "pause": ["KeyP", "Escape"],
   "run": ["ShiftLeft", "ShiftRight"],
-  "enter": ["KeyF"]
+  "enter": ["KeyF"],
+  "debug": ["F3"]
 }

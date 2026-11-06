@@ -1,0 +1,8 @@
+total 0.703 ms/step
+signals: 0.000 ms/step
+cows: 0.000 ms/step
+traffic: 0.045 ms/step
+police: 0.122 ms/step
+heat: 0.000 ms/step
+peds: 0.439 ms/step
+fleet: 0.088 ms/step

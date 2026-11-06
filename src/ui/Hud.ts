@@ -31,6 +31,7 @@ export class Hud {
   private readonly clock: HTMLElement;
   private readonly rainTag: HTMLElement;
   private readonly heatTag: HTMLElement;
+  private readonly envBox: HTMLElement;
   private readonly prompt: HTMLElement;
   private readonly toasts: HTMLElement;
   private readonly offs: (() => void)[] = [];
@@ -47,6 +48,7 @@ export class Hud {
     this.distance = el('div', 'hud-distance', card);
 
     const env = el('div', 'hud-env', this.root);
+    this.envBox = env;
     this.clock = el('div', 'hud-clock', env);
     this.heatTag = el('div', 'hud-heat', env);
     this.rainTag = el('div', 'hud-rain', env);
@@ -95,6 +97,11 @@ export class Hud {
         ),
       ),
     );
+  }
+
+  /** Put an element (the minimap) under the clock and tags. */
+  attach(element: HTMLElement): void {
+    this.envBox.appendChild(element);
   }
 
   render(m: HudModel): void {
