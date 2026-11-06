@@ -147,9 +147,10 @@ describe('hud formatting', () => {
   it('timer goes urgent under 10 s', () => {
     const snap = { phase: 'delivering' as const, crates: 4, timeLeft: 9, target: bus3 };
     const car = { x: 0, z: 0, speed: 5 };
-    expect(buildHudModel(snap, car, 50, def).urgent).toBe(true);
-    expect(buildHudModel({ ...snap, timeLeft: 30 }, car, 50, def).urgent).toBe(false);
-    const idle = buildHudModel({ ...snap, phase: 'pickup', timeLeft: 0 }, car, 50, def);
+    const env = { hour: 7.5, rain: false };
+    expect(buildHudModel(snap, car, 50, def, env).urgent).toBe(true);
+    expect(buildHudModel({ ...snap, timeLeft: 30 }, car, 50, def, env).urgent).toBe(false);
+    const idle = buildHudModel({ ...snap, phase: 'pickup', timeLeft: 0 }, car, 50, def, env);
     expect(idle.timer).toBeNull();
     expect(idle.urgent).toBe(false);
   });

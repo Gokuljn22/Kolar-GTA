@@ -13,6 +13,8 @@ export interface Part {
   d: number;
   color: string;
   solid: boolean;
+  /** Draw a window pattern on the walls (houses). */
+  windows?: boolean;
 }
 
 export interface Aabb {
@@ -42,8 +44,25 @@ export interface Placement {
   h: number;
 }
 
+export interface LampSpec {
+  /** Pole position. */
+  x: number;
+  z: number;
+  /** Unit direction from the pole toward the road. */
+  dx: number;
+  dz: number;
+}
+
+export interface TreeSpec {
+  x: number;
+  z: number;
+  crownColor: string;
+}
+
 export interface TownLayout {
   parts: Part[];
+  lamps: LampSpec[];
+  trees: TreeSpec[];
   signs: SignSpec[];
   colliders: Aabb[];
   start: Placement;
@@ -219,6 +238,55 @@ export interface DhabaDef {
   };
 }
 
+export interface WindowsDef {
+  spacing: number;
+  xMin: number;
+  xMax: number;
+  yMin: number;
+  yMax: number;
+  litFraction: number;
+  litColor: string;
+  glassColor: string;
+  glassMix: number;
+  emissive: number;
+  hashScale: number;
+}
+
+export interface StreetlightsDef {
+  spacing: number;
+  first: number;
+  edge: number;
+  poleHeight: number;
+  poleWidth: number;
+  poleColor: string;
+  headLength: number;
+  headWidth: number;
+  headThickness: number;
+  headReach: number;
+  headColor: string;
+  emissiveColor: string;
+  emissive: number;
+  poolRadius: number;
+  poolReach: number;
+  poolColor: string;
+  poolOpacity: number;
+}
+
+export interface OutskirtsDef {
+  count: number;
+  minHalf: number;
+  maxHalf: number;
+  spacing: number;
+  attempts: number;
+  exclude: Aabb[];
+  trunkD: number;
+  trunkH: number;
+  trunkColor: string;
+  crownD: number;
+  crownH: number;
+  crownColors: string[];
+}
+
 export interface TownDef {
   seed: number;
   start: { x: number; z: number; headingDeg: number };
@@ -231,6 +299,9 @@ export interface TownDef {
     park: ParkDef;
     dhaba: DhabaDef;
   };
+  windows: WindowsDef;
+  streetlights: StreetlightsDef;
+  outskirts: OutskirtsDef;
   signPoleWidth: number;
   signPoleInset: number;
   signPoleColor: string;

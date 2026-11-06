@@ -10,6 +10,7 @@ import type {
 } from '../../core/townTypes';
 import { buildBusStand, buildDhaba, buildMarket, buildPark, buildTemple } from './landmarks';
 import { box, cylinder, flat, toAabb } from './parts';
+import { buildOutskirts, buildStreetlights } from './scenery';
 
 export function buildRoads(r: RoadsDef): Part[] {
   const parts: Part[] = [];
@@ -53,7 +54,7 @@ export function buildHouses(
         const z = blk.z - half + cell * (gz + 0.5) + (rng() - 0.5) * (cell - b.gap - d);
         const floors = b.minFloors + Math.floor(rng() * (b.maxFloors - b.minFloors + 1));
         const h = floors * b.floorHeight;
-        parts.push(box(x, z, w, h, d, pick(rng, b.pastels)));
+        parts.push({ ...box(x, z, w, h, d, pick(rng, b.pastels)), windows: true });
         parts.push(
           box(
             x,
@@ -113,9 +114,15 @@ export function generateTown(def: TownDef): TownLayout {
     );
   const blocks = blockCenters(def.roads.lines).filter((c) => !reserved(c));
 
+  const houses = buildHouses(def.blocks, def.roads.width, blocks, rng);
+  const lights = buildStreetlights(def.roads, def.streetlights);
+  const outskirts = buildOutskirts(def.outskirts, rng);
+
   const parts: Part[] = [
     ...buildRoads(def.roads),
-    ...buildHouses(def.blocks, def.roads.width, blocks, rng),
+    ...houses,
+    ...lights.poles,
+    ...outskirts.trunks,
     ...buildMarket(lm.market),
     ...buildBusStand(lm.busStand),
     ...buildTemple(lm.temple),
@@ -126,6 +133,8 @@ export function generateTown(def: TownDef): TownLayout {
 
   return {
     parts,
+    lamps: lights.lamps,
+    trees: outskirts.trees,
     signs: def.signs,
     colliders: parts.filter((p) => p.solid).map(toAabb),
     start: { x: def.start.x, z: def.start.z, h: def.start.headingDeg * DEG_TO_RAD },

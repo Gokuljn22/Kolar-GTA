@@ -1,6 +1,10 @@
 {
   "seed": 20240601,
-  "start": { "x": -78, "z": -3, "headingDeg": 90 },
+  "start": {
+    "x": -78,
+    "z": -3,
+    "headingDeg": 90
+  },
   "roads": {
     "lines": [-160, -80, 0, 80, 160],
     "width": 12,
@@ -30,7 +34,11 @@
     "roofOverhang": 0.4,
     "roofThickness": 0.3,
     "tankChance": 0.5,
-    "tank": { "diameter": 1.6, "height": 1.4, "colors": ["#2a2f3a", "#35506b", "#6b7b8c"] },
+    "tank": {
+      "diameter": 1.6,
+      "height": 1.4,
+      "colors": ["#2a2f3a", "#35506b", "#6b7b8c"]
+    },
     "pastels": [
       "#f6c1c7",
       "#fde2b3",
@@ -47,7 +55,12 @@
     "market": {
       "x": -40,
       "z": -40,
-      "plaza": { "w": 64, "d": 64, "color": "#b8a98a", "height": 0.06 },
+      "plaza": {
+        "w": 64,
+        "d": 64,
+        "color": "#b8a98a",
+        "height": 0.06
+      },
       "stalls": {
         "perSide": 5,
         "inset": 24,
@@ -68,7 +81,12 @@
     "busStand": {
       "x": 120,
       "z": 120,
-      "plaza": { "w": 60, "d": 60, "color": "#8d8d92", "height": 0.06 },
+      "plaza": {
+        "w": 60,
+        "d": 60,
+        "color": "#8d8d92",
+        "height": 0.06
+      },
       "shelter": {
         "offsetZ": 22,
         "w": 14,
@@ -95,7 +113,12 @@
     "temple": {
       "x": -120,
       "z": 120,
-      "plaza": { "w": 60, "d": 60, "color": "#d9cfb8", "height": 0.06 },
+      "plaza": {
+        "w": 60,
+        "d": 60,
+        "color": "#d9cfb8",
+        "height": 0.06
+      },
       "hall": {
         "offsetZ": 14,
         "w": 20,
@@ -120,8 +143,17 @@
     "park": {
       "x": 40,
       "z": 120,
-      "plaza": { "w": 64, "d": 64, "color": "#7fb069", "height": 0.06 },
-      "path": { "width": 3, "color": "#d8caa4", "thickness": 0.02 },
+      "plaza": {
+        "w": 64,
+        "d": 64,
+        "color": "#7fb069",
+        "height": 0.06
+      },
+      "path": {
+        "width": 3,
+        "color": "#d8caa4",
+        "thickness": 0.02
+      },
       "trees": {
         "grid": 4,
         "spacing": 14,
@@ -137,7 +169,12 @@
     "dhaba": {
       "x": 120,
       "z": -233,
-      "plaza": { "w": 40, "d": 16, "color": "#b9a47c", "height": 0.06 },
+      "plaza": {
+        "w": 40,
+        "d": 16,
+        "color": "#b9a47c",
+        "height": 0.06
+      },
       "building": {
         "offsetZ": -5,
         "w": 16,
@@ -238,5 +275,64 @@
       "bg": "#124559",
       "fg": "#ffffff"
     }
-  ]
+  ],
+  "windows": {
+    "spacing": 3.5,
+    "xMin": 0.2,
+    "xMax": 0.8,
+    "yMin": 0.3,
+    "yMax": 0.75,
+    "litFraction": 0.55,
+    "litColor": "#ffd27a",
+    "glassColor": "#2d3a4a",
+    "glassMix": 0.75,
+    "emissive": 1.4,
+    "hashScale": 0.173
+  },
+  "streetlights": {
+    "spacing": 40,
+    "first": -140,
+    "edge": 7,
+    "poleHeight": 5.5,
+    "poleWidth": 0.25,
+    "poleColor": "#555555",
+    "headLength": 1.2,
+    "headWidth": 0.5,
+    "headThickness": 0.25,
+    "headReach": 0.6,
+    "headColor": "#3a3a3a",
+    "emissiveColor": "#ffe6a8",
+    "emissive": 2.5,
+    "poolRadius": 5,
+    "poolReach": 4,
+    "poolColor": "#ffd27a",
+    "poolOpacity": 0.35
+  },
+  "outskirts": {
+    "count": 70,
+    "minHalf": 178,
+    "maxHalf": 232,
+    "spacing": 7,
+    "attempts": 2000,
+    "exclude": [
+      {
+        "minX": -420,
+        "maxX": 420,
+        "minZ": -255,
+        "maxZ": -195
+      },
+      {
+        "minX": -300,
+        "maxX": -200,
+        "minZ": -5,
+        "maxZ": 85
+      }
+    ],
+    "trunkD": 0.6,
+    "trunkH": 2.8,
+    "trunkColor": "#6b4a2b",
+    "crownD": 4.5,
+    "crownH": 5.5,
+    "crownColors": ["#2f7d3c", "#3f9148", "#5aa65a"]
+  }
 }

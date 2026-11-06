@@ -1,5 +1,5 @@
 import type { CarSample, MissionDef, MissionSnapshot } from '../core/missionTypes';
-import { formatDistance, formatKmh, formatMoney, formatTime } from './format';
+import { formatClock, formatDistance, formatKmh, formatMoney, formatTime } from './format';
 
 export interface HudModel {
   objective: string;
@@ -11,6 +11,13 @@ export interface HudModel {
   capacity: number;
   money: string;
   kmh: number;
+  clock: string;
+  rain: boolean;
+}
+
+export interface HudEnv {
+  hour: number;
+  rain: boolean;
 }
 
 /** Pure: everything the HUD shows, derived from game state. */
@@ -19,6 +26,7 @@ export function buildHudModel(
   car: CarSample,
   money: number,
   def: Pick<MissionDef, 'crates' | 'timer'>,
+  env: HudEnv,
 ): HudModel {
   const delivering = snap.phase === 'delivering';
   return {
@@ -32,5 +40,7 @@ export function buildHudModel(
     capacity: def.crates,
     money: formatMoney(money),
     kmh: formatKmh(car.speed),
+    clock: formatClock(env.hour),
+    rain: env.rain,
   };
 }

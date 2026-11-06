@@ -4,5 +4,7 @@
   "left": ["KeyA", "ArrowLeft"],
   "right": ["KeyD", "ArrowRight"],
   "handbrake": ["Space"],
-  "horn": ["KeyH"]
+  "horn": ["KeyH"],
+  "rain": ["KeyR"],
+  "pause": ["KeyP", "Escape"]
 }

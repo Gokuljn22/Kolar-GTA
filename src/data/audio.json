@@ -1,0 +1,21 @@
+{
+  "engine": {
+    "waveform": "sawtooth",
+    "idleHz": 48,
+    "hzPerMps": 5,
+    "filterHz": 520,
+    "idleGain": 0.03,
+    "maxGain": 0.09,
+    "smoothing": 0.08
+  },
+  "crash": {
+    "minImpact": 2,
+    "fullImpact": 14,
+    "minInterval": 0.25,
+    "duration": 0.5,
+    "gain": 0.5,
+    "filterHz": 900,
+    "thumpHz": 70,
+    "thumpGain": 0.6
+  }
+}

@@ -17,6 +17,8 @@ export class MissionSystem {
   private drop: RingDef | null = null;
   private lastDropId: string | null = null;
   private cooldown = 0;
+  /** Set by the weather: delivery pays a bonus while raining. */
+  rain = false;
 
   constructor(
     private readonly def: MissionDef,
@@ -36,6 +38,13 @@ export class MissionSystem {
     if (this.phase !== 'delivering' || !this.drop) return;
     if (canStopIn(car, this.drop, this.def.stopSpeed)) this.deliver();
     else if (this.timeLeft <= 0) this.fail('time');
+  }
+
+  /** Drop the current job (used by "Back to market"). */
+  abort(): void {
+    this.reset();
+    this.cooldown = 0;
+    this.bus.emit('mission:aborted', {});
   }
 
   snapshot(): MissionSnapshot {
@@ -75,7 +84,7 @@ export class MissionSystem {
 
   private deliver(): void {
     const secondsLeft = Math.max(0, Math.floor(this.timeLeft));
-    const pay = payout(this.crates, secondsLeft, this.def.pay);
+    const pay = payout(this.crates, secondsLeft, this.def.pay, this.rain);
     this.bus.emit('mission:delivered', { crates: this.crates, secondsLeft, pay });
     this.reset();
   }

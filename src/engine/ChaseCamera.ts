@@ -46,6 +46,11 @@ export class ChaseCamera {
     }
   }
 
+  /** Jump straight to the follow position on the next update. */
+  snap(): void {
+    this.initialised = false;
+  }
+
   dispose(): void {
     this.initialised = false;
   }

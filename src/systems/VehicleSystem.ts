@@ -33,6 +33,12 @@ export class VehicleSystem {
     return collideVehicle(this.state, this.shape, colliders);
   }
 
+  /** Put the vehicle at rest at a new place. */
+  teleport(p: Placement): void {
+    this.state = { x: p.x, z: p.z, h: p.h, vx: 0, vz: 0, steer: 0 };
+    this.prev = { x: p.x, z: p.z, h: p.h };
+  }
+
   /** Bounce off extra (moving) colliders. Returns the hardest impact speed. */
   collide(colliders: readonly Aabb[]): number {
     return collideVehicle(this.state, this.shape, colliders);

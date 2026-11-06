@@ -1,15 +1,17 @@
 import {
-  AmbientLight,
-  Color,
-  DirectionalLight,
-  GridHelper,
   Mesh,
   MeshStandardMaterial,
   PerspectiveCamera,
   PlaneGeometry,
   Scene,
   WebGLRenderer,
+  PCFSoftShadowMap,
 } from 'three';
+import { Atmosphere } from './app/Atmosphere';
+import { AudioDirector } from './app/AudioDirector';
+import type { AudioDef } from './core/audioTypes';
+import { DEG_TO_RAD } from './core/math';
+import type { EnvironmentDef } from './core/environmentTypes';
 import { EventBus } from './core/EventBus';
 import { GameLoop } from './core/GameLoop';
 import type { GameEvents, MissionDef } from './core/missionTypes';
@@ -17,28 +19,25 @@ import { mulberry32 } from './core/rng';
 import type { Aabb, TownDef } from './core/townTypes';
 import type { TrafficDef } from './core/trafficTypes';
 import type { VehicleDef } from './core/vehicleTypes';
+import audioJson from './data/audio.json';
 import controls from './data/controls.json';
+import envJson from './data/environment.json';
 import tomato from './data/missions/tomato.json';
 import townJson from './data/town.json';
 import trafficJson from './data/traffic.json';
 import autoDef from './data/vehicles/auto.json';
-import {
-  CAMERA_CONFIG,
-  GROUND_CONFIG,
-  HUD_CONFIG,
-  LOOP_CONFIG,
-  SAVE_CONFIG,
-  SCENE_CONFIG,
-} from './data/config';
+import { CAMERA_CONFIG, GROUND_CONFIG, HUD_CONFIG, LOOP_CONFIG, SAVE_CONFIG } from './data/config';
 import { ChaseCamera } from './engine/ChaseCamera';
 import { CrateView } from './engine/CrateView';
 import { GuideArrow } from './engine/GuideArrow';
+import { Headlight } from './engine/Headlight';
 import { IndexedDbMoneyStore } from './engine/IndexedDbStore';
-import { HornSound } from './engine/HornSound';
 import { InputManager, type ControlMap } from './engine/input';
 import { ModelPool } from './engine/ModelPool';
 import { RingView } from './engine/RingView';
+import { LampView } from './engine/town/LampView';
 import { TownRenderer } from './engine/town/TownRenderer';
+import { TreeSway } from './engine/town/TreeSway';
 import { VehicleModel } from './engine/VehicleModel';
 import { CowSystem } from './systems/CowSystem';
 import { MissionSystem } from './systems/MissionSystem';
@@ -50,25 +49,27 @@ import { VehicleSystem } from './systems/VehicleSystem';
 import { WalletSystem } from './systems/WalletSystem';
 import { Hud } from './ui/Hud';
 import { buildHudModel } from './ui/hudModel';
+import { PauseMenu } from './ui/PauseMenu';
 
 const auto: VehicleDef = autoDef;
 const mission: MissionDef = tomato;
 const trafficDef = trafficJson as TrafficDef;
 const townDef = townJson as TownDef;
+const envDef = envJson as EnvironmentDef;
+const audioDef = audioJson as AudioDef;
 const town = generateTown(townDef);
 
 const scene = new Scene();
-scene.background = new Color(SCENE_CONFIG.background);
-
 const camera = new PerspectiveCamera(
   CAMERA_CONFIG.baseFov,
   window.innerWidth / window.innerHeight,
   CAMERA_CONFIG.near,
   CAMERA_CONFIG.far,
 );
-
 const renderer = new WebGLRenderer({ antialias: true });
 renderer.setSize(window.innerWidth, window.innerHeight);
+renderer.shadowMap.enabled = true;
+renderer.shadowMap.type = PCFSoftShadowMap;
 document.body.appendChild(renderer.domElement);
 
 const ground = new Mesh(
@@ -76,16 +77,13 @@ const ground = new Mesh(
   new MeshStandardMaterial({ color: GROUND_CONFIG.color }),
 );
 ground.rotation.x = -Math.PI / 2;
-const grid = new GridHelper(
-  GROUND_CONFIG.size,
-  GROUND_CONFIG.gridDivisions,
-  GROUND_CONFIG.gridColor,
-  GROUND_CONFIG.gridColor,
-);
-grid.position.y = GROUND_CONFIG.gridLift;
+ground.receiveShadow = true;
 
 const autoModel = new VehicleModel(auto.model);
-const townView = new TownRenderer(town);
+const townView = new TownRenderer(town, townDef);
+const lamps = new LampView(town.lamps, townDef.streetlights);
+const trees = new TreeSway(town.trees, townDef.outskirts, envDef.wind);
+const headlight = new Headlight(autoModel.group, envDef.headlight);
 const ring = new RingView(mission.ring);
 const arrow = new GuideArrow(mission.arrow);
 const crates = new CrateView(autoModel.group, mission);
@@ -93,40 +91,57 @@ const crates = new CrateView(autoModel.group, mission);
 const bus = new EventBus<GameEvents>();
 const rng = mulberry32(trafficDef.seed);
 const cows = new CowSystem(trafficDef.cows, bus, town.colliders, rng);
-const traffic = new TrafficSystem(
-  trafficDef,
-  buildLanes(townDef.roads, trafficDef.laneOffset, trafficDef.highwayLaneOffset),
-  bus,
-  cows.cows,
-  [town.start],
-  rng,
-);
+const lanes = buildLanes(townDef.roads, trafficDef.laneOffset, trafficDef.highwayLaneOffset);
+const traffic = new TrafficSystem(trafficDef, lanes, bus, cows.cows, [town.start], rng);
 const kinds = new Map(trafficDef.kinds.map((k) => [k.id, k.model]));
 const trafficPool = new ModelPool(traffic.vehicles, (v) => kinds.get(v.kindId) ?? auto.model);
 const cowPool = new ModelPool(cows.cows, () => trafficDef.cows.model);
 const movers = [...traffic.vehicles, ...cows.cows];
 const moverBoxes: Aabb[] = [];
-const horn = new HornSound(trafficDef.horn);
 
-const sun = new DirectionalLight(SCENE_CONFIG.lightColor, SCENE_CONFIG.lightIntensity);
-sun.position.set(...SCENE_CONFIG.lightPosition);
+const atmosphere = new Atmosphere(scene, envDef, bus, [townView, lamps, headlight], trees, rng);
 scene.add(
   ground,
-  grid,
   townView.group,
+  lamps.group,
+  trees.group,
   autoModel.group,
   trafficPool.group,
   cowPool.group,
   crates.world,
   ring.group,
   arrow.group,
-  sun,
-  new AmbientLight(SCENE_CONFIG.lightColor, SCENE_CONFIG.ambientIntensity),
+  atmosphere.sky.group,
+  atmosphere.rain.group,
 );
 
+const input = new InputManager(controls as ControlMap);
+const vehicle = new VehicleSystem(auto.handling, auto.collision, town.start);
+const chase = new ChaseCamera(camera, CAMERA_CONFIG, auto.handling.maxSpeed);
 const wallet = new WalletSystem(bus, new IndexedDbMoneyStore(SAVE_CONFIG));
 const missions = new MissionSystem(mission, bus);
 const hud = new Hud(bus, HUD_CONFIG);
+const audio = new AudioDirector(bus, audioDef, trafficDef.horn, auto.handling.maxSpeed, () =>
+  vehicle.current(),
+);
+void wallet.load();
+
+let paused = false;
+const setPaused = (p: boolean): void => {
+  paused = p;
+  if (p) pauseMenu.show();
+  else pauseMenu.hide();
+  audio.setPaused(p);
+};
+const backToMarket = (): void => {
+  const r = mission.respawn;
+  vehicle.teleport({ x: r.x, z: r.z, h: r.headingDeg * DEG_TO_RAD });
+  chase.snap();
+  missions.abort();
+  setPaused(false);
+};
+const pauseMenu = new PauseMenu({ onResume: () => setPaused(false), onMarket: backToMarket });
+
 const offs = [
   bus.on('mission:loaded', ({ crates: n }) => crates.setCount(n)),
   bus.on('mission:crateLost', ({ remaining }) => {
@@ -135,18 +150,12 @@ const offs = [
   }),
   bus.on('mission:delivered', () => crates.setCount(0)),
   bus.on('mission:failed', () => crates.setCount(0)),
-  bus.on('horn:honked', (e) => {
-    if (e.source === 'player') return horn.play(1, 1);
-    const car = vehicle.current();
-    const distance = Math.hypot(e.x - car.x, e.z - car.z);
-    horn.play(trafficDef.horn.trafficPitch, 1 / (1 + distance / trafficDef.horn.refDistance));
+  bus.on('mission:aborted', () => crates.setCount(0)),
+  bus.on('weather:rain', ({ raining }) => {
+    vehicle.rain = raining;
+    missions.rain = raining;
   }),
 ];
-void wallet.load();
-
-const input = new InputManager(controls as ControlMap);
-const vehicle = new VehicleSystem(auto.handling, auto.collision, town.start);
-const chase = new ChaseCamera(camera, CAMERA_CONFIG, auto.handling.maxSpeed);
 
 let frameDt = 0;
 let elapsed = 0;
@@ -166,6 +175,7 @@ const loop = new GameLoop(
       vehicle.update(step, input.read(), town.colliders),
       vehicle.collide(moverBoxes),
     );
+    if (hit >= audioDef.crash.minImpact) bus.emit('vehicle:crashed', { impact: hit });
     missions.update(step, vehicle.current(), hit);
   },
   (alpha) => {
@@ -174,6 +184,8 @@ const loop = new GameLoop(
     autoModel.group.position.set(p.x, 0, p.z);
     autoModel.group.rotation.y = p.h;
     chase.update(frameDt, p.x, p.z, p.h, p.speed);
+    atmosphere.update(frameDt, camera, p.x, p.z);
+    audio.update(p.speed);
 
     const snap = missions.snapshot();
     if (snap.target.id !== shownTarget) {
@@ -185,7 +197,8 @@ const loop = new GameLoop(
     crates.update(frameDt);
     trafficPool.update();
     cowPool.update();
-    hud.render(buildHudModel(snap, p, wallet.money, mission));
+    const env = { hour: atmosphere.clock.hour, rain: atmosphere.weather.raining };
+    hud.render(buildHudModel(snap, p, wallet.money, mission, env));
     renderer.render(scene, camera);
   },
 );
@@ -199,8 +212,12 @@ window.addEventListener('resize', onResize);
 
 let last = performance.now();
 renderer.setAnimationLoop((now: number) => {
-  frameDt = (now - last) / 1000;
+  const real = (now - last) / 1000;
   last = now;
+  if (input.consumePress('pause')) setPaused(!paused);
+  if (input.consumePress('rain') && !paused) atmosphere.weather.toggle();
+  if (paused) input.consumePress('horn');
+  frameDt = paused ? 0 : real;
   loop.frame(frameDt);
 });
 
@@ -208,22 +225,22 @@ import.meta.hot?.dispose(() => {
   renderer.setAnimationLoop(null);
   window.removeEventListener('resize', onResize);
   offs.forEach((off) => off());
-  input.dispose();
-  vehicle.dispose();
-  chase.dispose();
-  missions.dispose();
-  wallet.dispose();
-  hud.dispose();
-  traffic.dispose();
-  cows.dispose();
-  trafficPool.dispose();
-  cowPool.dispose();
-  horn.dispose();
-  crates.dispose();
-  arrow.dispose();
-  ring.dispose();
-  autoModel.dispose();
-  townView.dispose();
+  [
+    input,
+    vehicle,
+    chase,
+    missions,
+    wallet,
+    hud,
+    pauseMenu,
+    audio,
+    atmosphere,
+    traffic,
+    cows,
+  ].forEach((s) => s.dispose());
+  [trafficPool, cowPool, crates, arrow, ring, headlight, trees, lamps, townView, autoModel].forEach(
+    (s) => s.dispose(),
+  );
   bus.dispose();
   loop.dispose();
   renderer.dispose();

@@ -62,6 +62,8 @@ describe('input', () => {
     right: ['KeyD'],
     handbrake: ['Space'],
     horn: ['KeyH'],
+    rain: ['KeyR'],
+    pause: ['KeyP'],
   };
   it('maps keys to commands, A = +1 steer', () => {
     expect(commandsFromKeys(new Set(['KeyW', 'KeyA']), map)).toEqual({

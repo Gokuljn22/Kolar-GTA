@@ -6,8 +6,14 @@ export function timeLimit(from: RingDef, to: RingDef, timer: MissionDef['timer']
   return Math.ceil(manhattan / timer.speed + timer.base);
 }
 
-export function payout(crates: number, secondsLeft: number, pay: MissionDef['pay']): number {
-  return crates * pay.perCrate + Math.max(0, Math.floor(secondsLeft)) * pay.perSecond;
+export function payout(
+  crates: number,
+  secondsLeft: number,
+  pay: MissionDef['pay'],
+  rain = false,
+): number {
+  const base = crates * pay.perCrate + Math.max(0, Math.floor(secondsLeft)) * pay.perSecond;
+  return Math.round(base * (rain ? 1 + pay.rainBonus : 1));
 }
 
 export function inRing(car: CarSample, ring: RingDef): boolean {

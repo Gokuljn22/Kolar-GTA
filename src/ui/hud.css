@@ -103,3 +103,72 @@
 .hud-toast.fade {
   opacity: 0;
 }
+
+.hud-env {
+  position: absolute;
+  top: 16px;
+  right: 16px;
+  text-align: right;
+}
+.hud-clock {
+  display: inline-block;
+  padding: 6px 12px;
+  background: rgba(15, 20, 30, 0.7);
+  border-radius: 10px;
+  font-size: 20px;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+}
+.hud-rain {
+  display: none;
+  margin-top: 6px;
+  padding: 4px 10px;
+  background: rgba(40, 90, 150, 0.85);
+  border-radius: 8px;
+  font-size: 12px;
+  letter-spacing: 0.06em;
+}
+.pause {
+  position: fixed;
+  inset: 0;
+  display: none;
+  align-items: center;
+  justify-content: center;
+  background: rgba(5, 8, 14, 0.6);
+  font-family: 'Segoe UI', system-ui, sans-serif;
+  color: #fff;
+}
+.pause.open {
+  display: flex;
+}
+.pause-box {
+  min-width: 260px;
+  padding: 24px 28px;
+  background: rgba(20, 26, 38, 0.95);
+  border-radius: 14px;
+  text-align: center;
+}
+.pause-box h2 {
+  margin: 0 0 16px;
+}
+.pause-box button {
+  display: block;
+  width: 100%;
+  margin-top: 10px;
+  padding: 10px 14px;
+  border: 0;
+  border-radius: 8px;
+  background: #ffd400;
+  color: #1a1a1a;
+  font-size: 16px;
+  font-weight: 600;
+  cursor: pointer;
+}
+.pause-box button:hover {
+  background: #ffe34d;
+}
+.pause-hint {
+  margin-top: 14px;
+  font-size: 12px;
+  opacity: 0.7;
+}

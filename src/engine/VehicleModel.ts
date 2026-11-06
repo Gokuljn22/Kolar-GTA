@@ -56,7 +56,9 @@ export class VehicleModel {
 
     this.geometry = mergeGeometries(pieces, false) ?? new BufferGeometry();
     pieces.forEach((g) => g.dispose());
-    this.group.add(new Mesh(this.geometry, this.material));
+    const mesh = new Mesh(this.geometry, this.material);
+    mesh.castShadow = true;
+    this.group.add(mesh);
   }
 
   dispose(): void {

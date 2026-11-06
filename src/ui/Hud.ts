@@ -28,6 +28,8 @@ export class Hud {
   private readonly pips: HTMLElement;
   private readonly money: HTMLElement;
   private readonly speed: HTMLElement;
+  private readonly clock: HTMLElement;
+  private readonly rainTag: HTMLElement;
   private readonly toasts: HTMLElement;
   private readonly offs: (() => void)[] = [];
   private readonly timeouts = new Set<number>();
@@ -41,6 +43,11 @@ export class Hud {
     el('h3', '', card).textContent = 'Tomato run';
     this.objective = el('div', 'hud-objective', card);
     this.distance = el('div', 'hud-distance', card);
+
+    const env = el('div', 'hud-env', this.root);
+    this.clock = el('div', 'hud-clock', env);
+    this.rainTag = el('div', 'hud-rain', env);
+    this.rainTag.textContent = 'RAIN +25% PAY';
 
     const top = el('div', 'hud-top', this.root);
     this.timer = el('div', 'hud-timer', top);
@@ -60,6 +67,10 @@ export class Hud {
           'info',
         ),
       ),
+      bus.on('weather:rain', (e) =>
+        this.toast(e.raining ? 'Rain started: less grip, +25% pay' : 'Rain stopped', 'info'),
+      ),
+      bus.on('mission:aborted', () => this.toast('Back at the market', 'info')),
       bus.on('mission:crateLost', (e) => this.toast(`Crate lost! ${e.remaining} left`, 'bad')),
       bus.on('mission:delivered', (e) =>
         this.toast(`Delivered! +${formatMoney(e.pay)} (${e.secondsLeft}s bonus time)`, 'good'),
@@ -78,6 +89,8 @@ export class Hud {
     this.set(this.distance, m.distance);
     this.set(this.timer, m.timer ?? '');
     this.timer.classList.toggle('urgent', m.urgent);
+    this.set(this.clock, m.clock);
+    this.rainTag.style.display = m.rain ? 'block' : 'none';
     this.set(this.money, m.money);
     this.set(this.speed, `${m.kmh} km/h`);
     this.renderPips(m.crates, m.capacity);

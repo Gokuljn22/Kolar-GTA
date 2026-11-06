@@ -16,7 +16,14 @@ export interface MissionDef {
   /** Seconds between crate losses, so one crash drops one crate. */
   readonly crashCooldown: number;
   readonly timer: { readonly speed: number; readonly base: number; readonly urgentBelow: number };
-  readonly pay: { readonly perCrate: number; readonly perSecond: number };
+  readonly pay: {
+    readonly perCrate: number;
+    readonly perSecond: number;
+    /** Extra fraction of pay while it rains (0.25 = +25%). */
+    readonly rainBonus: number;
+  };
+  /** Where "Back to market" puts the auto. */
+  readonly respawn: { readonly x: number; readonly z: number; readonly headingDeg: number };
   readonly pickup: RingDef;
   readonly drops: readonly RingDef[];
   readonly ring: {
@@ -69,6 +76,9 @@ export interface GameEvents {
   'mission:delivered': { crates: number; secondsLeft: number; pay: number };
   'mission:failed': { reason: 'time' | 'crates' };
   'money:changed': { money: number };
+  'mission:aborted': Record<string, never>;
+  'weather:rain': { raining: boolean };
+  'vehicle:crashed': { impact: number };
   'horn:honked': { x: number; z: number; source: 'player' | 'traffic' };
 }
 

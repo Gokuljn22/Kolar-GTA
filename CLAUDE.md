@@ -8,4 +8,4 @@ One responsibility per file, < 300 lines. Every system has dispose().
 Write unit tests for pure logic.
 Work style: change only files needed for the task. Show a short plan first,
 then code. End with: how to test + a one-line commit message.
-Status: Phase 4A. Plan G1–G10 (one phase at a time). Done: P1.1, G1, G2, G3, G4, G10 (CI). Next: G5.
+Status: Phase 4A. Plan G1–G10 (one phase at a time). Done: P1.1, G1-G5, G10 (CI). Next: G6.

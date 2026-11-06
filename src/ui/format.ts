@@ -18,3 +18,14 @@ export function formatDistance(metres: number): string {
     ? `${(metres / METRES_PER_KM).toFixed(1)} km`
     : `${Math.round(metres)} m`;
 }
+
+const HOURS_PER_HALF_DAY = 12;
+
+/** 24 h float -> "7:30 AM". */
+export function formatClock(hour: number): string {
+  const total = Math.floor(hour * SECONDS_PER_MINUTE) % (24 * SECONDS_PER_MINUTE);
+  const h = Math.floor(total / SECONDS_PER_MINUTE);
+  const m = total % SECONDS_PER_MINUTE;
+  const h12 = h % HOURS_PER_HALF_DAY === 0 ? HOURS_PER_HALF_DAY : h % HOURS_PER_HALF_DAY;
+  return `${h12}:${String(m).padStart(2, '0')} ${h < HOURS_PER_HALF_DAY ? 'AM' : 'PM'}`;
+}

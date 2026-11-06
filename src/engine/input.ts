@@ -1,6 +1,7 @@
 import type { DriveInput } from '../core/vehicleTypes';
 
-export type Command = 'throttle' | 'brake' | 'left' | 'right' | 'handbrake' | 'horn';
+export type Command =
+  'throttle' | 'brake' | 'left' | 'right' | 'handbrake' | 'horn' | 'rain' | 'pause';
 export type ControlMap = Record<Command, readonly string[]>;
 
 /** Pure: turn the set of held key codes into drive commands. */
