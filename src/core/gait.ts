@@ -14,24 +14,29 @@ export const STANDING: JointAngles = {
   bob: 0,
 };
 
+/** Past walking speed the stride grows slowly: running is quicker, not hugely wider. */
+export function gaitAmount(amount: number, g: GaitDef): number {
+  const raw = clamp(amount, 0, g.maxAmount);
+  return raw <= 1 ? raw : 1 + (raw - 1) * g.runGain;
+}
+
 /**
  * Pure walk/run cycle. `phase` advances with distance walked; `amount` is 0 standing,
  * 1 walking, up to maxAmount running. Legs swing opposite each other, knees bend only while
  * a leg swings forward, arms swing against the legs and the elbows bend more when running.
+ * `scale` shortens the steps (elderly, sarees).
  */
-export function gait(phase: number, amount: number, g: GaitDef): JointAngles {
-  const raw = clamp(amount, 0, g.maxAmount);
-  // Past walking speed the stride grows slowly: running is quicker, not hugely wider.
-  const a = raw <= 1 ? raw : 1 + (raw - 1) * g.runGain;
+export function gait(phase: number, amount: number, g: GaitDef, scale = 1): JointAngles {
+  const a = gaitAmount(amount, g);
   const s = Math.sin(phase);
   const c = Math.cos(phase);
-  const swing = g.hip * a * s;
-  const armSwing = g.shoulder * a * s;
+  const swing = g.hip * a * s * scale;
+  const armSwing = g.shoulder * a * s * scale;
   return {
     hipL: swing,
     hipR: -swing,
-    kneeL: g.knee * a * Math.max(0, c),
-    kneeR: g.knee * a * Math.max(0, -c),
+    kneeL: g.knee * a * Math.max(0, c) * scale,
+    kneeR: g.knee * a * Math.max(0, -c) * scale,
     shoulderL: -armSwing,
     shoulderR: armSwing,
     elbowL: g.elbowRest + a * (g.elbowBase + g.elbowAmp * Math.max(0, s)),
@@ -40,6 +45,23 @@ export function gait(phase: number, amount: number, g: GaitDef): JointAngles {
     // Highest where the legs cross, lowest at full stride.
     bob: g.bob * a * c * c,
   };
+}
+
+/**
+ * Pure: how fast the walking cycle must turn (radians per second) so the planted foot moves
+ * back at exactly the ground speed. Half a cycle (PI of phase) covers one step of length
+ * 2 * hipSwing * legLength, so shorter legs or smaller swings need a quicker cadence.
+ */
+export function phaseRate(
+  speed: number,
+  g: GaitDef,
+  legLength: number,
+  scale: number,
+  gaitScale: number,
+): number {
+  if (speed <= 0) return 0;
+  const a = Math.max(gaitAmount(speed / g.refSpeed, g), 1e-3);
+  return (Math.PI * speed) / (2 * g.hip * gaitScale * a * legLength * scale);
 }
 
 /** Pure: blend two poses, t = 0 gives `a`, t = 1 gives `b`. */

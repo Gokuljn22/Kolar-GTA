@@ -11,11 +11,13 @@ import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
 import type { HumanoidDims } from '../../core/humanoidTypes';
 
 /** Which colour of a person's `Look` a part is tinted with. 'detail' parts carry their own vertex colours. */
-export type Zone = 'skin' | 'shirt' | 'pants' | 'hair' | 'detail';
+export type Zone = 'skin' | 'shirt' | 'pants' | 'hair' | 'accent' | 'detail';
 
 export type SegmentKey =
   | 'lower'
+  | 'torso'
   | 'upper'
+  | 'head'
   | 'thighL'
   | 'thighR'
   | 'shinL'
@@ -34,7 +36,13 @@ export type PartId =
   | 'face'
   | 'hairShort'
   | 'hairLong'
-  | 'dress'
+  | 'hairBun'
+  | 'moustache'
+  | 'bindi'
+  | 'kurta'
+  | 'sareeSkirt'
+  | 'pallu'
+  | 'bag'
   | 'upperArm'
   | 'forearm'
   | 'thigh'
@@ -54,6 +62,7 @@ const HEX = 6;
 const SQUARE = 4;
 const QUARTER_TURN = Math.PI / 4;
 const HALF = 0.5;
+const SASH_TILT = 0.6;
 
 /** Make every geometry non-indexed and uv-free so different shapes can be merged. */
 function plain(g: BufferGeometry): BufferGeometry {
@@ -103,8 +112,9 @@ function box(w: number, h: number, d: number, x: number, y: number, z: number): 
 
 /**
  * The shared set of body-part meshes: pelvis, torso, head (with ears and nose), face details,
- * hair, dress, and one upper arm, forearm (with hand), thigh, shin and shoe for both sides.
- * Built once from the dimensions and reused by the player, pedestrians and riders.
+ * three hair styles, moustache, bindi, kurta, saree skirt and sash, a bag, and one upper arm,
+ * forearm (with hand), thigh, shin and shoe for both sides. Built once from the dimensions
+ * and reused by every person; each person only chooses which parts to wear.
  */
 export class HumanoidGeometry {
   readonly parts: PartSpec[];
@@ -112,12 +122,18 @@ export class HumanoidGeometry {
   constructor(private readonly d: HumanoidDims) {
     this.parts = [
       this.spec('pelvis', 'pants', ['lower'], this.pelvis()),
-      this.spec('torso', 'shirt', ['upper'], this.torso()),
-      this.spec('head', 'skin', ['upper'], this.head()),
-      this.spec('face', 'detail', ['upper'], this.face()),
-      this.spec('hairShort', 'hair', ['upper'], this.hair(false)),
-      this.spec('hairLong', 'hair', ['upper'], this.hair(true)),
-      this.spec('dress', 'shirt', ['lower'], this.dress()),
+      this.spec('torso', 'shirt', ['torso'], this.torso()),
+      this.spec('head', 'skin', ['head'], this.head()),
+      this.spec('face', 'detail', ['head'], this.face()),
+      this.spec('hairShort', 'hair', ['head'], this.hair(0)),
+      this.spec('hairLong', 'hair', ['head'], this.hair(1)),
+      this.spec('hairBun', 'hair', ['head'], this.hair(2)),
+      this.spec('moustache', 'hair', ['head'], this.moustache()),
+      this.spec('bindi', 'detail', ['head'], this.bindi()),
+      this.spec('kurta', 'shirt', ['lower'], this.kurta()),
+      this.spec('sareeSkirt', 'accent', ['lower'], this.sareeSkirt()),
+      this.spec('pallu', 'accent', ['torso'], this.pallu()),
+      this.spec('bag', 'accent', ['forearmR'], this.bag()),
       this.spec('upperArm', 'shirt', ['upperArmL', 'upperArmR'], this.upperArm()),
       this.spec('forearm', 'skin', ['forearmL', 'forearmR'], this.forearm()),
       this.spec('thigh', 'pants', ['thighL', 'thighR'], this.thigh()),
@@ -145,8 +161,7 @@ export class HumanoidGeometry {
 
   private pelvis(): BufferGeometry {
     const p = this.d.pelvis;
-    const g = taperedBox(p.w, p.w * 0.9, p.h, p.d / p.w);
-    return g.translate(0, this.d.hipY - p.h * HALF, 0);
+    return taperedBox(p.w, p.w * 0.9, p.h, p.d / p.w).translate(0, this.d.hipY - p.h * HALF, 0);
   }
 
   private torso(): BufferGeometry {
@@ -154,14 +169,40 @@ export class HumanoidGeometry {
     return taperedBox(t.topW, t.botW, t.h, t.depthRatio).translate(0, t.y, 0);
   }
 
-  private dress(): BufferGeometry {
-    const r = this.d.dress;
-    // Hangs from the waist: wider at the hem.
-    return taperedBox(r.topW, r.botW, r.h, r.depthRatio).translate(0, this.d.torso.y - r.h, 0);
+  /** Knee-length kurta hanging from the waist. */
+  private kurta(): BufferGeometry {
+    const k = this.d.kurta;
+    return taperedBox(k.topW, k.botW, k.h, k.depthRatio).translate(
+      0,
+      this.d.torso.y - k.h + 0.02,
+      0,
+    );
+  }
+
+  /** Ankle-length saree wrap. */
+  private sareeSkirt(): BufferGeometry {
+    const s = this.d.saree;
+    return taperedBox(s.topW, s.botW, s.h, s.depthRatio).translate(0, s.top - s.h, 0);
+  }
+
+  /** The saree end draped over the shoulder: a sash across the chest and a panel down the back. */
+  private pallu(): BufferGeometry {
+    const { torso: t, saree: s } = this.d;
+    const mid = t.y + t.h * HALF;
+    const frontZ = (t.topW * t.depthRatio) / 2 + 0.012;
+    const sash = box(s.sash, t.h * 1.05, 0.02, 0.02, mid, frontZ).rotateZ(SASH_TILT);
+    const back = box(t.topW * 0.7, t.h * 1.1, 0.02, 0, mid - 0.05, -frontZ);
+    return merge([sash, back]);
+  }
+
+  private bag(): BufferGeometry {
+    const b = this.d.bag;
+    const y = -this.d.forearm - b.h * HALF + 0.02;
+    return box(b.w, b.h, b.d, 0.05, y, 0);
   }
 
   private head(): BufferGeometry {
-    const { head: h, neck, torso } = this.d;
+    const { head: h, neck, torso, face: f } = this.d;
     const skull = new IcosahedronGeometry(1, 1).scale(h.rx, h.ry, h.rz).translate(0, h.y, 0);
     const neckTop = torso.y + torso.h;
     const neckGeo = new CylinderGeometry(neck.r, neck.r * 1.15, neck.h, HEX).translate(
@@ -169,34 +210,81 @@ export class HumanoidGeometry {
       neckTop + neck.h * HALF - 0.01,
       0,
     );
-    const f = this.d.face;
-    const nose = box(f.noseW, f.noseH, f.noseW * 1.2, 0, h.y - 0.005, h.rz + f.noseW * 0.4);
+    const bridge = box(
+      f.noseW * 0.7,
+      f.noseH,
+      f.noseW * 0.9,
+      0,
+      h.y + 0.005,
+      h.rz + f.noseW * 0.25,
+    );
+    const tip = box(
+      f.noseW,
+      f.noseW * 0.8,
+      f.noseW * 1.1,
+      0,
+      h.y - f.noseH * 0.45,
+      h.rz + f.noseW * 0.4,
+    );
     const ears = [-1, 1].map((s) => box(0.014, f.earH, 0.03, s * (h.rx + 0.003), h.y, -0.005));
-    return merge([skull, neckGeo, nose, ...ears]);
+    return merge([skull, neckGeo, bridge, tip, ...ears]);
   }
 
+  /** Eyes (white and dark pupil), brows and lips as vertex-coloured boxes on the face. */
   private face(): BufferGeometry {
-    const { head: h, face: f, colors } = this.d;
+    const { head: h, face: f, colors: c } = this.d;
     const z = h.rz - 0.004;
     const parts: BufferGeometry[] = [];
     for (const s of [-1, 1]) {
-      parts.push(paint(box(f.eyeW, f.eyeH, 0.012, s * f.eyeX, h.y + f.eyeY, z), colors.eye));
       parts.push(
-        paint(box(f.browW, 0.008, 0.012, s * f.eyeX, h.y + f.browY, z - 0.002), colors.brow),
+        paint(box(f.eyeW * 1.3, f.eyeH * 1.2, 0.01, s * f.eyeX, h.y + f.eyeY, z - 0.002), c.sclera),
       );
+      parts.push(
+        paint(box(f.eyeW * 0.55, f.eyeH * 1.0, 0.01, s * f.eyeX, h.y + f.eyeY, z + 0.002), c.eye),
+      );
+      parts.push(paint(box(f.browW, 0.009, 0.012, s * f.eyeX, h.y + f.browY, z - 0.002), c.brow));
     }
-    parts.push(paint(box(f.mouthW, 0.01, 0.012, 0, h.y + f.mouthY, z - 0.004), colors.mouth));
+    parts.push(
+      paint(box(f.mouthW * 0.9, 0.006, 0.012, 0, h.y + f.mouthY + 0.004, z - 0.004), c.mouth),
+    );
+    parts.push(
+      paint(box(f.mouthW * 0.7, 0.008, 0.012, 0, h.y + f.mouthY - 0.003, z - 0.003), c.lip),
+    );
     return merge(parts);
   }
 
-  /** A cap on top of the head (tilted back so the forehead and face stay clear), plus long hair behind. */
-  private hair(long: boolean): BufferGeometry {
+  private moustache(): BufferGeometry {
+    const { head: h, face: f } = this.d;
+    return plain(box(f.mouthW * 1.1, 0.012, 0.014, 0, h.y + f.mouthY + 0.022, h.rz * 0.97));
+  }
+
+  private bindi(): BufferGeometry {
+    const { head: h, face: f, colors } = this.d;
+    return paint(
+      plain(box(f.bindi, f.bindi, 0.006, 0, h.y + f.browY + 0.012, h.rz * 0.97)),
+      colors.bindi,
+    );
+  }
+
+  /**
+   * Hair styles: 0 a cap on top of the head, 1 a cap plus long hair behind, 2 a cap plus a bun.
+   * The cap is tilted back so the forehead and face stay clear.
+   */
+  private hair(style: 0 | 1 | 2): BufferGeometry {
     const { head: h, hair: r } = this.d;
     const cap = new SphereGeometry(1, 8, 6, 0, Math.PI * 2, 0, Math.PI * r.cap);
     cap.scale(h.rx + r.pad, h.ry + r.pad, h.rz + r.pad);
     cap.rotateX(r.tilt);
     cap.translate(0, h.y, 0);
-    if (!long) return plain(cap);
+    if (style === 0) return plain(cap);
+    if (style === 2) {
+      const bun = new IcosahedronGeometry(r.bun, 0).translate(
+        0,
+        h.y + h.ry * 0.55,
+        -(h.rz + r.bun * 0.6),
+      );
+      return merge([cap, bun]);
+    }
     const slab = box(
       r.longW,
       r.longH,

@@ -21,6 +21,11 @@
     "shirt": "#d9534f",
     "pants": "#2c3e66",
     "hair": "#1c1410",
-    "hairStyle": 0
+    "accent": "#f2a900",
+    "hairStyle": 0,
+    "outfit": "shirt",
+    "moustache": true,
+    "bindi": false,
+    "bag": false
   }
 }

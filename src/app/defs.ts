@@ -4,6 +4,7 @@ import type { EnvironmentDef } from '../core/environmentTypes';
 import type { HumanoidDef } from '../core/humanoidTypes';
 import type { MissionDef } from '../core/missionTypes';
 import type { PedDef } from '../core/pedTypes';
+import type { PeopleDef } from '../core/peopleDefTypes';
 import type { HeatDef, PoliceDef } from '../core/policeTypes';
 import type { SignalDef } from '../core/signalTypes';
 import type { TownDef } from '../core/townTypes';
@@ -17,6 +18,7 @@ import tomato from '../data/missions/tomato.json';
 import heatJson from '../data/heat.json';
 import humanoidJson from '../data/humanoid.json';
 import pedJson from '../data/pedestrians.json';
+import peopleJson from '../data/people.json';
 import policeJson from '../data/police.json';
 import signalsJson from '../data/signals.json';
 import playerJson from '../data/player.json';
@@ -38,6 +40,7 @@ export const DEFS = {
   character: playerJson as CharacterDef,
   humanoid: humanoidJson as HumanoidDef,
   ped: pedJson as PedDef,
+  people: peopleJson as PeopleDef,
   signals: signalsJson as SignalDef,
   heat: heatJson as HeatDef,
   police: policeJson as PoliceDef,

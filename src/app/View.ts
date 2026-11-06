@@ -7,7 +7,7 @@ import { CrateView } from '../engine/CrateView';
 import { GuideArrow } from '../engine/GuideArrow';
 import { Headlight } from '../engine/Headlight';
 import { ModelPool } from '../engine/ModelPool';
-import { PedestrianView } from '../engine/PedestrianView';
+import { ProceduralCharacterFactory, type PeopleRenderer } from '../engine/people/CharacterFactory';
 import { PoliceView } from '../engine/PoliceView';
 import { SignalView } from '../engine/SignalView';
 import { RingView } from '../engine/RingView';
@@ -37,7 +37,7 @@ export class View {
   private readonly headlight: Headlight;
   private readonly trafficPool: ModelPool<Game['traffic']['vehicles'][number]>;
   private readonly cowPool: ModelPool<Game['cows']['cows'][number]>;
-  private readonly pedView: PedestrianView;
+  private readonly pedView: PeopleRenderer;
   private readonly policeView: PoliceView;
   private readonly signalView: SignalView;
   private readonly crates: CrateView;
@@ -65,7 +65,9 @@ export class View {
     this.clouds = new CloudView(DEFS.env.clouds, rng);
     this.trees = new TreeSway(game.town.trees, DEFS.town.outskirts, DEFS.env.wind);
     this.headlight = new Headlight(startView.group, DEFS.env.headlight);
-    this.pedView = new PedestrianView(game.peds.peds, DEFS.humanoid, DEFS.ped.knock);
+    this.pedView = new ProceduralCharacterFactory(DEFS.humanoid).createPeople(
+      game.peds.peds.map((p) => p.spec),
+    );
     this.policeView = new PoliceView(game.police.cars, DEFS.policeCar, DEFS.police.flash);
     this.signalView = new SignalView(game.town.signalPoles, DEFS.signals);
     this.crates = new CrateView(startView.group, mission);
@@ -211,7 +213,7 @@ export class View {
     this.crates.update(dt);
     this.trafficPool.update();
     this.cowPool.update();
-    this.pedView.update();
+    this.pedView.update(game.peds.frames(), dt);
     this.policeView.update(alpha);
     this.signalView.update((j, axis) => game.signals.light(j, axis));
     this.stage.renderer.render(this.stage.scene, this.stage.camera);

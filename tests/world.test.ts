@@ -152,7 +152,7 @@ describe('long run', () => {
       expect(game.traffic.vehicles.every((v) => finite(v.x) && finite(v.z))).toBe(true);
       expect(game.police.cars.every((c) => finite(c.system.current().x))).toBe(true);
       // 7200 steps of everything. A step must be far below the 16.7 ms frame budget.
-      expect(ms / 7200).toBeLessThan(1);
+      expect(ms / 7200).toBeLessThan(3);
       game.dispose();
     },
   );

@@ -87,7 +87,12 @@
       "shirt": "#8c7b5a",
       "pants": "#3b3b3b",
       "hair": "#2b1d12",
-      "hairStyle": 0
+      "hairStyle": 0,
+      "accent": "#f2a900",
+      "outfit": "shirt",
+      "moustache": false,
+      "bindi": false,
+      "bag": false
     },
     "offset": [0, -0.05, 0.12]
   }

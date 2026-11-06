@@ -5,7 +5,7 @@ import type { HumanoidDef, JointAngles } from '../core/humanoidTypes';
 import type { FootPose } from '../systems/FootSystem';
 import { wears } from './humanoid/bake';
 import { HumanoidGeometry, type SegmentKey, type Zone } from './humanoid/geometry';
-import { makeSegments, Skeleton } from './humanoid/skeleton';
+import { makeSegments, NEUTRAL_SHAPE, Skeleton } from './humanoid/skeleton';
 
 interface Piece {
   mesh: Mesh;
@@ -64,7 +64,7 @@ export class CharacterModel {
       ? gait(this.phase, pose.speed / g.refSpeed, g)
       : (this.humanoid.poses.air ?? STANDING);
     this.body.makeRotationY(pose.h).setPosition(pose.x, pose.y + joints.bob, pose.z);
-    this.skeleton.compute(this.body, joints, this.segments);
+    this.skeleton.compute(this.body, joints, NEUTRAL_SHAPE, 0, this.segments);
     for (const { mesh, key } of this.pieces) {
       mesh.matrix.copy(this.segments[key]);
       mesh.matrixWorldNeedsUpdate = true;

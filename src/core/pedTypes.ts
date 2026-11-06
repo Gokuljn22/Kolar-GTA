@@ -33,13 +33,4 @@ export interface PedDef {
     /** How far (m) the body sinks to lie flat. */
     lieLift: number;
   };
-  /** Share of people with long hair and a dress. */
-  femaleShare: number;
-  /** [min, max] height and width multipliers. */
-  heightRange: number[];
-  buildRange: number[];
-  skins: string[];
-  hairs: string[];
-  shirts: string[];
-  pants: string[];
 }

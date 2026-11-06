@@ -75,8 +75,7 @@ export class Game {
       this.bus,
       this.town.colliders,
       rng,
-      DEFS.ped,
-      DEFS.humanoid.gait.stride,
+      DEFS.people,
     );
     this.signals = new SignalSystem(DEFS.signals, this.bus);
     this.police = new PoliceSystem(

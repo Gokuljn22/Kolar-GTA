@@ -5,7 +5,7 @@ import { blendPose, gait, STANDING } from '../src/core/gait';
 import type { Look } from '../src/core/humanoidTypes';
 import { bakeHumanoid, wears } from '../src/engine/humanoid/bake';
 import { HumanoidGeometry } from '../src/engine/humanoid/geometry';
-import { makeSegments, Skeleton } from '../src/engine/humanoid/skeleton';
+import { makeSegments, NEUTRAL_SHAPE, Skeleton } from '../src/engine/humanoid/skeleton';
 
 const h = DEFS.humanoid;
 const d = h.dims;
@@ -15,7 +15,12 @@ const look: Look = {
   shirt: '#d9534f',
   pants: '#2c3e66',
   hair: '#1c1410',
+  accent: '#f2a900',
   hairStyle: 0,
+  outfit: 'shirt',
+  moustache: false,
+  bindi: false,
+  bag: false,
 };
 
 describe('gait', () => {
@@ -64,25 +69,25 @@ describe('skeleton', () => {
   it('legs add up: thigh + shin + ankle reach from hip to the ground', () => {
     expect(d.thigh + d.shin + d.ankle).toBeCloseTo(d.hipY);
     const seg = makeSegments();
-    skeleton.compute(new Matrix4(), STANDING, seg);
+    skeleton.compute(new Matrix4(), STANDING, NEUTRAL_SHAPE, 0, seg);
     expect(origin(seg.shoeL).y).toBeCloseTo(d.ankle);
     expect(origin(seg.shoeL).x).toBeCloseTo(-d.hipX);
     expect(origin(seg.shoeR).x).toBeCloseTo(d.hipX);
   });
   it('a positive hip swings the foot forward (+z), a bent knee tucks it back', () => {
     const seg = makeSegments();
-    skeleton.compute(new Matrix4(), { ...STANDING, hipL: 0.6 }, seg);
+    skeleton.compute(new Matrix4(), { ...STANDING, hipL: 0.6 }, NEUTRAL_SHAPE, 0, seg);
     expect(origin(seg.shoeL).z).toBeGreaterThan(0.2);
     expect(origin(seg.shoeL).y).toBeGreaterThan(d.ankle); // the foot lifts as the leg swings forward
-    skeleton.compute(new Matrix4(), { ...STANDING, kneeL: 1 }, seg);
+    skeleton.compute(new Matrix4(), { ...STANDING, kneeL: 1 }, NEUTRAL_SHAPE, 0, seg);
     expect(origin(seg.shoeL).z).toBeLessThan(-0.2);
   });
   it('a positive shoulder swings the hand forward, lean tips the head forward', () => {
     const seg = makeSegments();
-    skeleton.compute(new Matrix4(), { ...STANDING, shoulderL: 0.8 }, seg);
+    skeleton.compute(new Matrix4(), { ...STANDING, shoulderL: 0.8 }, NEUTRAL_SHAPE, 0, seg);
     const hand = new Vector3(0, -d.forearm, 0).applyMatrix4(seg.forearmL);
     expect(hand.z).toBeGreaterThan(0.3);
-    skeleton.compute(new Matrix4(), { ...STANDING, lean: 0.4 }, seg);
+    skeleton.compute(new Matrix4(), { ...STANDING, lean: 0.4 }, NEUTRAL_SHAPE, 0, seg);
     const head = new Vector3(0, d.head.y, 0).applyMatrix4(seg.upper);
     expect(head.z).toBeGreaterThan(0.2);
   });
@@ -103,7 +108,10 @@ describe('humanoid geometry', () => {
       'face',
       'hairShort',
       'hairLong',
-      'dress',
+      'hairBun',
+      'kurta',
+      'sareeSkirt',
+      'pallu',
       'upperArm',
       'forearm',
       'thigh',
@@ -113,13 +121,20 @@ describe('humanoid geometry', () => {
       expect(ids).toContain(id);
     }
   });
-  it('long hair goes with a dress, short hair with trousers', () => {
+  it('hair, clothes and accessories follow the look', () => {
     const short = parts.part('hairShort');
-    const dress = parts.part('dress');
+    const long = parts.part('hairLong');
     expect(wears(short, look)).toBe(true);
-    expect(wears(dress, look)).toBe(false);
-    expect(wears(short, { ...look, hairStyle: 1 })).toBe(false);
-    expect(wears(dress, { ...look, hairStyle: 1 })).toBe(true);
+    expect(wears(long, look)).toBe(false);
+    expect(wears(long, { ...look, hairStyle: 1 })).toBe(true);
+    expect(wears(parts.part('hairBun'), { ...look, hairStyle: 2 })).toBe(true);
+    expect(wears(parts.part('kurta'), look)).toBe(false);
+    expect(wears(parts.part('kurta'), { ...look, outfit: 'kurta' })).toBe(true);
+    expect(wears(parts.part('sareeSkirt'), { ...look, outfit: 'saree' })).toBe(true);
+    expect(wears(parts.part('pallu'), { ...look, outfit: 'saree' })).toBe(true);
+    expect(wears(parts.part('moustache'), { ...look, moustache: true })).toBe(true);
+    expect(wears(parts.part('bindi'), { ...look, bindi: true })).toBe(true);
+    expect(wears(parts.part('bag'), { ...look, bag: true })).toBe(true);
   });
   it('a standing person is about 1.75 m tall with feet on the ground', () => {
     const geo = bakeHumanoid(parts, skeleton, look, STANDING, new Matrix4());

@@ -52,15 +52,7 @@ describe('threats', () => {
 function setup() {
   const bus = new EventBus<GameEvents>();
   const blocks = blockCenters(DEFS.town.roads.lines);
-  const sys = new PedestrianSystem(
-    def,
-    blocks,
-    bus,
-    [],
-    mulberry32(5),
-    def,
-    DEFS.humanoid.gait.stride,
-  );
+  const sys = new PedestrianSystem(def, blocks, bus, [], mulberry32(5), DEFS.people);
   return { bus, sys };
 }
 const quiet: PedContext = { hitter: null, threats: [], foot: null };
@@ -76,7 +68,7 @@ describe('PedestrianSystem', () => {
       const s = nearestOnLoop(p.loop, p.x, p.z);
       const q = loopPoint(p.loop, s);
       expect(Math.hypot(p.x - q.x, p.z - q.z)).toBeLessThan(0.01);
-      expect(p.walkSpeed).toBeGreaterThanOrEqual(1.1);
+      expect(p.walkSpeed).toBeGreaterThanOrEqual(1.1 * 0.7);
       expect(p.walkSpeed).toBeLessThanOrEqual(1.6);
     }
     expect(new Set(sys.peds.map((p) => `${p.loop.cx},${p.loop.cz}`)).size).toBe(16);

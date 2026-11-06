@@ -1,13 +1,31 @@
 import { BufferGeometry, Matrix4 } from 'three';
-import type { JointAngles, Look } from '../../core/humanoidTypes';
+import type { BodyShape, JointAngles, Look } from '../../core/humanoidTypes';
 import { merge, paint, type HumanoidGeometry, type PartSpec } from './geometry';
-import { makeSegments, type Skeleton } from './skeleton';
+import { makeSegments, NEUTRAL_SHAPE, type Skeleton } from './skeleton';
 
-/** Does this person wear/show this part? Long hair and dresses go together. */
+/** Does this person wear/show this part? Hair, clothes and accessories depend on their look. */
 export function wears(part: PartSpec, look: Look): boolean {
-  if (part.id === 'hairShort') return look.hairStyle === 0;
-  if (part.id === 'hairLong' || part.id === 'dress') return look.hairStyle === 1;
-  return true;
+  switch (part.id) {
+    case 'hairShort':
+      return look.hairStyle === 0;
+    case 'hairLong':
+      return look.hairStyle === 1;
+    case 'hairBun':
+      return look.hairStyle === 2;
+    case 'moustache':
+      return look.moustache;
+    case 'bindi':
+      return look.bindi;
+    case 'bag':
+      return look.bag;
+    case 'kurta':
+      return look.outfit === 'kurta';
+    case 'sareeSkirt':
+    case 'pallu':
+      return look.outfit === 'saree';
+    default:
+      return true;
+  }
 }
 
 /**
@@ -20,9 +38,10 @@ export function bakeHumanoid(
   look: Look,
   pose: JointAngles,
   body: Matrix4,
+  shape: BodyShape = NEUTRAL_SHAPE,
 ): BufferGeometry {
   const segments = makeSegments();
-  skeleton.compute(body, pose, segments);
+  skeleton.compute(body, pose, shape, 0, segments);
   const pieces: BufferGeometry[] = [];
   for (const part of parts.parts) {
     if (!wears(part, look)) continue;

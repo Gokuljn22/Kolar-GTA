@@ -23,6 +23,12 @@ const hud = new Hud(game.bus, HUD_CONFIG);
 const minimap = new Minimap(MINIMAP_DEF, buildMinimapWorld());
 hud.attach(minimap.canvas);
 const debug = new DebugOverlay(HUD_CONFIG.debugSmoothing);
+// Open the page with ?debug to start with the F3 overlay showing.
+if (new URLSearchParams(window.location.search).has('debug')) {
+  debug.toggle();
+  // Lets test scripts reach the game (e.g. to move the player next to people).
+  Object.assign(window, { kolar: { game, view } });
+}
 
 let paused = false;
 const setPaused = (p: boolean): void => {
