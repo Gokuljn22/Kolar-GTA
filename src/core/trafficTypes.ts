@@ -1,6 +1,6 @@
 import type { VehicleModelDef } from './vehicleTypes';
 
-export type ObstacleKind = 'player' | 'cow' | 'vehicle';
+export type ObstacleKind = 'player' | 'cow' | 'vehicle' | 'pedestrian';
 
 /** Axis-aligned thing traffic must avoid: centre plus half extents. */
 export interface Obstacle {

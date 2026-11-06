@@ -6,6 +6,7 @@ import { CrateView } from '../engine/CrateView';
 import { GuideArrow } from '../engine/GuideArrow';
 import { Headlight } from '../engine/Headlight';
 import { ModelPool } from '../engine/ModelPool';
+import { PedestrianView } from '../engine/PedestrianView';
 import { RingView } from '../engine/RingView';
 import { LampView } from '../engine/town/LampView';
 import { TownRenderer } from '../engine/town/TownRenderer';
@@ -30,6 +31,7 @@ export class View {
   private readonly headlight: Headlight;
   private readonly trafficPool: ModelPool<Game['traffic']['vehicles'][number]>;
   private readonly cowPool: ModelPool<Game['cows']['cows'][number]>;
+  private readonly pedView: PedestrianView;
   private readonly crates: CrateView;
   private readonly ring: RingView;
   private readonly arrow: GuideArrow;
@@ -52,6 +54,7 @@ export class View {
     this.lamps = new LampView(game.town.lamps, DEFS.town.streetlights);
     this.trees = new TreeSway(game.town.trees, DEFS.town.outskirts, DEFS.env.wind);
     this.headlight = new Headlight(startView.group, DEFS.env.headlight);
+    this.pedView = new PedestrianView(game.peds.peds, DEFS.character.body, DEFS.ped);
     this.crates = new CrateView(startView.group, mission);
     this.ring = new RingView(mission.ring);
     this.arrow = new GuideArrow(mission.arrow);
@@ -91,6 +94,7 @@ export class View {
       this.character.group,
       this.trafficPool.group,
       this.cowPool.group,
+      this.pedView.group,
       this.crates.world,
       this.ring.group,
       this.arrow.group,
@@ -173,6 +177,7 @@ export class View {
     this.crates.update(dt);
     this.trafficPool.update();
     this.cowPool.update();
+    this.pedView.update();
     this.stage.renderer.render(this.stage.scene, this.stage.camera);
   }
 
@@ -186,6 +191,7 @@ export class View {
       this.atmosphere,
       this.trafficPool,
       this.cowPool,
+      this.pedView,
       this.crates,
       this.arrow,
       this.ring,

@@ -13,7 +13,9 @@ import { Fleet } from '../systems/Fleet';
 import { FootSystem } from '../systems/FootSystem';
 import { MissionSystem } from '../systems/MissionSystem';
 import { PlayerSystem } from '../systems/PlayerSystem';
-import { generateTown } from '../systems/town/layout';
+import { PedestrianSystem, type Hitter, type PedContext } from '../systems/PedestrianSystem';
+import type { Threat } from '../systems/ped/threats';
+import { blockCenters, generateTown } from '../systems/town/layout';
 import { buildLanes } from '../systems/traffic/lanes';
 import { fillAabbs } from '../systems/traffic/obstacles';
 import { TrafficSystem } from '../systems/TrafficSystem';
@@ -37,17 +39,27 @@ export class Game {
   readonly foot = new FootSystem(DEFS.character);
   readonly player: PlayerSystem;
   readonly cows: CowSystem;
+  readonly peds: PedestrianSystem;
   readonly traffic: TrafficSystem;
   readonly missions: MissionSystem;
   readonly wallet: WalletSystem;
   private readonly movers: Obstacle[];
   private readonly moverBoxes: Aabb[] = [];
+  private readonly threats: Threat[] = [];
   private readonly offs: (() => void)[];
 
   constructor() {
     const rng = mulberry32(DEFS.traffic.seed);
     this.fleet = new Fleet(DEFS.fleet, DEFS.vehicles, this.town.start);
     this.cows = new CowSystem(DEFS.traffic.cows, this.bus, this.town.colliders, rng);
+    this.peds = new PedestrianSystem(
+      DEFS.ped,
+      blockCenters(DEFS.town.roads.lines),
+      this.bus,
+      this.town.colliders,
+      rng,
+      DEFS.ped,
+    );
     const lanes = buildLanes(
       DEFS.town.roads,
       DEFS.traffic.laneOffset,
@@ -57,7 +69,7 @@ export class Game {
       DEFS.traffic,
       lanes,
       this.bus,
-      [...this.cows.cows, ...this.fleet.obstacles],
+      [...this.cows.cows, ...this.fleet.obstacles, ...this.peds.peds],
       [this.town.start],
       rng,
     );
@@ -105,6 +117,7 @@ export class Game {
         fleet.boxes,
       ]);
     }
+    this.peds.update(dt, this.pedContext());
     if (hit >= DEFS.audio.crash.minImpact) this.bus.emit('vehicle:crashed', { impact: hit });
 
     const inAuto = player.activeItem()?.def.carriesCrates ?? false;
@@ -118,6 +131,40 @@ export class Game {
     auto?.system.teleport({ x: r.x, z: r.z, h: r.headingDeg * DEG_TO_RAD });
     this.player.reset(START_VEHICLE);
     this.missions.abort();
+  }
+
+  /** What pedestrians react to this step. */
+  private pedContext(): PedContext {
+    const { player } = this;
+    const item = player.activeItem();
+    let hitter: Hitter | null = null;
+    this.threats.length = 0;
+    for (const v of this.traffic.vehicles) {
+      this.threats.push({
+        x: v.x,
+        z: v.z,
+        vx: Math.sin(v.h) * v.speed,
+        vz: Math.cos(v.h) * v.speed,
+        speed: v.speed,
+      });
+    }
+    if (item) {
+      const p = item.system.current();
+      const c = item.def.collision;
+      hitter = { x: p.x, z: p.z, h: p.h, speed: p.speed, radius: c.radius, offsets: c.offsets };
+      this.threats.push({
+        x: p.x,
+        z: p.z,
+        vx: Math.sin(p.h) * p.speed,
+        vz: Math.cos(p.h) * p.speed,
+        speed: p.speed,
+      });
+    }
+    const foot =
+      player.mode === 'walking'
+        ? { x: this.foot.x, z: this.foot.z, radius: DEFS.character.radius }
+        : null;
+    return { hitter, threats: this.threats, foot };
   }
 
   dispose(): void {

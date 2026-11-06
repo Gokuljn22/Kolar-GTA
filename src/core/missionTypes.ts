@@ -81,6 +81,7 @@ export interface GameEvents {
   'vehicle:crashed': { impact: number };
   'player:mode': { mode: 'driving' | 'walking'; vehicle: string | null };
   'player:hint': { text: string };
+  'ped:knocked': { x: number; z: number; speed: number };
   'horn:honked': { x: number; z: number; source: 'player' | 'traffic' };
 }
 

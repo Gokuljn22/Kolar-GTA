@@ -2,6 +2,7 @@ import type { AudioDef } from '../core/audioTypes';
 import type { CharacterDef } from '../core/characterTypes';
 import type { EnvironmentDef } from '../core/environmentTypes';
 import type { MissionDef } from '../core/missionTypes';
+import type { PedDef } from '../core/pedTypes';
 import type { TownDef } from '../core/townTypes';
 import type { TrafficDef } from '../core/trafficTypes';
 import type { FleetDef, VehicleDef } from '../core/vehicleTypes';
@@ -10,6 +11,7 @@ import controlsJson from '../data/controls.json';
 import envJson from '../data/environment.json';
 import fleetJson from '../data/fleet.json';
 import tomato from '../data/missions/tomato.json';
+import pedJson from '../data/pedestrians.json';
 import playerJson from '../data/player.json';
 import townJson from '../data/town.json';
 import trafficJson from '../data/traffic.json';
@@ -26,6 +28,7 @@ export const DEFS = {
   audio: audioJson as AudioDef,
   mission: tomato as MissionDef,
   character: playerJson as CharacterDef,
+  ped: pedJson as PedDef,
   fleet: fleetJson as FleetDef,
   controls: controlsJson as ControlMap,
   vehicles: {

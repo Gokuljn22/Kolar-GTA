@@ -1,0 +1,40 @@
+{
+  "count": 44,
+  "loopHalf": 32.6,
+  "radius": 0.3,
+  "speed": [1.1, 1.6],
+  "runSpeed": 4.5,
+  "turnRate": 8,
+  "lookAhead": 1.5,
+  "pushFactor": 0.5,
+  "idle": { "chancePerSecond": 0.04, "time": [2, 5] },
+  "flee": {
+    "vehicleSpeed": 5,
+    "vehicleRange": 9,
+    "headingCos": 0.7,
+    "hornRange": 14,
+    "time": [1.2, 2.2]
+  },
+  "knock": {
+    "speed": 3.5,
+    "fallTime": 0.35,
+    "lieTime": 3.5,
+    "riseTime": 0.6,
+    "slide": 4,
+    "slideDecay": 4,
+    "lieLift": 0.15
+  },
+  "gait": { "strideRate": 3.2, "amplitude": 0.9, "refSpeed": 1.6 },
+  "skins": ["#f1c27d", "#e0ac69", "#c68642", "#8d5524", "#6b4226"],
+  "shirts": [
+    "#d9534f",
+    "#5bc0de",
+    "#f0ad4e",
+    "#5cb85c",
+    "#9b59b6",
+    "#ecf0f1",
+    "#e67e22",
+    "#34495e"
+  ],
+  "pants": ["#2c3e66", "#3b3b3b", "#6b4f2a", "#556b2f", "#1f2d3a"]
+}
