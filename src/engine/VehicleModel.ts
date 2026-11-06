@@ -1,60 +1,67 @@
 import {
   BoxGeometry,
+  BufferAttribute,
   BufferGeometry,
   Color,
   CylinderGeometry,
   Group,
-  Material,
   Mesh,
   MeshStandardMaterial,
 } from 'three';
+import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
 import type { VehicleModelDef } from '../core/vehicleTypes';
 
 const AXLE_ROTATION = Math.PI / 2;
+const WHEEL_SEGMENTS = 12;
+const PALETTE_PREFIX = '$';
 
-/** Low-poly vehicle built from boxes and wheel cylinders. Origin at ground level, front at +z. */
+export type Palette = Readonly<Record<string, string>>;
+
+/**
+ * Low-poly vehicle merged into ONE mesh (one draw call) with vertex colours.
+ * Colours like "$body" are looked up in the palette. Origin at ground level, front at +z.
+ */
 export class VehicleModel {
   readonly group = new Group();
-  private readonly geometries: BufferGeometry[] = [];
-  private readonly materials = new Map<string, Material>();
+  private readonly geometry: BufferGeometry;
+  private readonly material = new MeshStandardMaterial({ vertexColors: true, flatShading: true });
 
-  constructor(def: VehicleModelDef) {
+  constructor(def: VehicleModelDef, palette: Palette = {}) {
+    const color = new Color();
+    const pieces: BufferGeometry[] = [];
+    const add = (geo: BufferGeometry, hex: string): void => {
+      const resolved = hex.startsWith(PALETTE_PREFIX)
+        ? (palette[hex.slice(PALETTE_PREFIX.length)] ?? '#ffffff')
+        : hex;
+      color.set(resolved);
+      const count = geo.getAttribute('position').count;
+      const colors = new Float32Array(count * 3);
+      for (let i = 0; i < count; i++) colors.set([color.r, color.g, color.b], i * 3);
+      geo.setAttribute('color', new BufferAttribute(colors, 3));
+      pieces.push(geo);
+    };
+
     for (const p of def.parts) {
       const [w = 1, h = 1, d = 1] = p.size;
       const [x = 0, y = 0, z = 0] = p.pos;
-      const mesh = new Mesh(this.track(new BoxGeometry(w, h, d)), this.material(p.color));
-      mesh.position.set(x, y, z);
-      this.group.add(mesh);
+      add(new BoxGeometry(w, h, d).translate(x, y, z), p.color);
     }
-    const wheelGeo = this.track(
-      new CylinderGeometry(def.wheels.radius, def.wheels.radius, def.wheels.width, 12),
-    );
-    for (const pos of def.wheels.positions) {
-      const [x = 0, y = 0, z = 0] = pos;
-      const wheel = new Mesh(wheelGeo, this.material(def.wheels.color));
-      wheel.rotation.z = AXLE_ROTATION;
-      wheel.position.set(x, y, z);
-      this.group.add(wheel);
+    for (const set of def.wheels) {
+      for (const pos of set.positions) {
+        const [x = 0, y = 0, z = 0] = pos;
+        const wheel = new CylinderGeometry(set.radius, set.radius, set.width, WHEEL_SEGMENTS);
+        add(wheel.rotateZ(AXLE_ROTATION).translate(x, y, z), set.color);
+      }
     }
+
+    this.geometry = mergeGeometries(pieces, false) ?? new BufferGeometry();
+    pieces.forEach((g) => g.dispose());
+    this.group.add(new Mesh(this.geometry, this.material));
   }
 
   dispose(): void {
-    this.geometries.forEach((g) => g.dispose());
-    this.materials.forEach((m) => m.dispose());
+    this.geometry.dispose();
+    this.material.dispose();
     this.group.clear();
-  }
-
-  private track(g: BufferGeometry): BufferGeometry {
-    this.geometries.push(g);
-    return g;
-  }
-
-  private material(color: string): Material {
-    let m = this.materials.get(color);
-    if (!m) {
-      m = new MeshStandardMaterial({ color: new Color(color), flatShading: true });
-      this.materials.set(color, m);
-    }
-    return m;
   }
 }

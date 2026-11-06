@@ -3,5 +3,6 @@
   "brake": ["KeyS", "ArrowDown"],
   "left": ["KeyA", "ArrowLeft"],
   "right": ["KeyD", "ArrowRight"],
-  "handbrake": ["Space"]
+  "handbrake": ["Space"],
+  "horn": ["KeyH"]
 }

@@ -69,6 +69,7 @@ export interface GameEvents {
   'mission:delivered': { crates: number; secondsLeft: number; pay: number };
   'mission:failed': { reason: 'time' | 'crates' };
   'money:changed': { money: number };
+  'horn:honked': { x: number; z: number; source: 'player' | 'traffic' };
 }
 
 export interface MoneyStorage {

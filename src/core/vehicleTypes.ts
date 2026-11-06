@@ -34,14 +34,16 @@ export interface ModelPart {
   readonly color: string;
 }
 
+export interface WheelSet {
+  readonly radius: number;
+  readonly width: number;
+  readonly color: string;
+  readonly positions: readonly (readonly number[])[];
+}
+
 export interface VehicleModelDef {
   readonly parts: readonly ModelPart[];
-  readonly wheels: {
-    readonly radius: number;
-    readonly width: number;
-    readonly color: string;
-    readonly positions: readonly (readonly number[])[];
-  };
+  readonly wheels: readonly WheelSet[];
 }
 
 export interface VehicleDef {

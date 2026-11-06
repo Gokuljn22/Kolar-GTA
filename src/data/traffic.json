@@ -1,0 +1,211 @@
+{
+  "seed": 777,
+  "laneOffset": 3,
+  "highwayLaneOffset": 4.5,
+  "follow": {
+    "stopGap": 2.5,
+    "headway": 1.2,
+    "margin": 0.3,
+    "lookAhead": 45,
+    "spawnGap": 10,
+    "entryGap": 14,
+    "stuckSeconds": 5,
+    "ghostSeconds": 2.5,
+    "stoppedSpeed": 0.3,
+    "avoidRadius": 20
+  },
+  "honk": { "afterBlocked": 2, "interval": 3, "playerHalf": 1.2 },
+  "kinds": [
+    {
+      "id": "car",
+      "route": "town",
+      "count": 6,
+      "length": 4.2,
+      "width": 1.8,
+      "cruise": [9, 13],
+      "accel": 3,
+      "decel": 9,
+      "bodyColors": ["#c0392b", "#2980b9", "#ecf0f1", "#f39c12", "#7f8c8d"],
+      "model": {
+        "parts": [
+          { "size": [1.8, 0.6, 4.2], "pos": [0, 0.65, 0], "color": "$body" },
+          { "size": [1.6, 0.5, 2.0], "pos": [0, 1.2, -0.2], "color": "#2b3744" },
+          { "size": [1.62, 0.08, 2.0], "pos": [0, 1.5, -0.2], "color": "$body" }
+        ],
+        "wheels": [
+          {
+            "radius": 0.35,
+            "width": 0.25,
+            "color": "#151515",
+            "positions": [
+              [-0.9, 0.35, 1.3],
+              [0.9, 0.35, 1.3],
+              [-0.9, 0.35, -1.3],
+              [0.9, 0.35, -1.3]
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "id": "auto",
+      "route": "town",
+      "count": 4,
+      "length": 2.8,
+      "width": 1.5,
+      "cruise": [7, 10],
+      "accel": 3,
+      "decel": 8,
+      "bodyColors": ["#1f8a3b", "#1d4f91", "#c0392b"],
+      "model": {
+        "parts": [
+          { "size": [1.3, 0.5, 2.0], "pos": [0, 0.55, -0.2], "color": "$body" },
+          { "size": [1.0, 0.7, 0.8], "pos": [0, 1.15, 0.9], "color": "$body" },
+          { "size": [1.3, 1.1, 1.2], "pos": [0, 1.35, -0.6], "color": "#f2c200" },
+          { "size": [1.45, 0.1, 2.1], "pos": [0, 1.95, -0.05], "color": "#111111" },
+          { "size": [0.08, 0.4, 0.08], "pos": [-0.55, 1.7, 0.95], "color": "#111111" },
+          { "size": [0.08, 0.4, 0.08], "pos": [0.55, 1.7, 0.95], "color": "#111111" }
+        ],
+        "wheels": [
+          {
+            "radius": 0.3,
+            "width": 0.22,
+            "color": "#151515",
+            "positions": [
+              [0, 0.3, 1.0],
+              [-0.75, 0.3, -0.9],
+              [0.75, 0.3, -0.9]
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "id": "tractor",
+      "route": "town",
+      "count": 3,
+      "length": 6,
+      "width": 2.2,
+      "cruise": [4, 6],
+      "accel": 1.5,
+      "decel": 6,
+      "bodyColors": ["#c0392b", "#27ae60", "#2980b9"],
+      "model": {
+        "parts": [
+          { "size": [1.2, 0.8, 2.2], "pos": [0, 0.95, 1.8], "color": "$body" },
+          { "size": [1.1, 0.1, 1.0], "pos": [0, 2.0, 1.4], "color": "#111111" },
+          { "size": [0.08, 0.8, 0.08], "pos": [-0.5, 1.6, 1.0], "color": "#111111" },
+          { "size": [0.08, 0.8, 0.08], "pos": [0.5, 1.6, 1.0], "color": "#111111" },
+          { "size": [1.9, 0.7, 3.0], "pos": [0, 0.9, -1.5], "color": "#8a6a44" },
+          { "size": [1.7, 0.2, 2.8], "pos": [0, 1.35, -1.5], "color": "#d62828" }
+        ],
+        "wheels": [
+          {
+            "radius": 0.65,
+            "width": 0.4,
+            "color": "#151515",
+            "positions": [
+              [-0.85, 0.65, 1.2],
+              [0.85, 0.65, 1.2]
+            ]
+          },
+          {
+            "radius": 0.35,
+            "width": 0.25,
+            "color": "#151515",
+            "positions": [
+              [-0.7, 0.35, 2.6],
+              [0.7, 0.35, 2.6]
+            ]
+          },
+          {
+            "radius": 0.4,
+            "width": 0.3,
+            "color": "#151515",
+            "positions": [
+              [-1.0, 0.4, -2.0],
+              [1.0, 0.4, -2.0]
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "id": "truck",
+      "route": "highway",
+      "count": 5,
+      "length": 8.2,
+      "width": 2.5,
+      "cruise": [14, 18],
+      "accel": 2,
+      "decel": 7,
+      "bodyColors": ["#c0392b", "#2c3e50", "#d35400", "#16a085"],
+      "model": {
+        "parts": [
+          { "size": [2.4, 2.2, 2.2], "pos": [0, 1.6, 3.0], "color": "$body" },
+          { "size": [2.5, 2.6, 6.0], "pos": [0, 2.0, -1.0], "color": "#d9d9d9" },
+          { "size": [2.2, 0.4, 8.4], "pos": [0, 0.7, 0], "color": "#333333" }
+        ],
+        "wheels": [
+          {
+            "radius": 0.5,
+            "width": 0.35,
+            "color": "#151515",
+            "positions": [
+              [-1.1, 0.5, 3.0],
+              [1.1, 0.5, 3.0],
+              [-1.1, 0.5, -1.0],
+              [1.1, 0.5, -1.0],
+              [-1.1, 0.5, -3.0],
+              [1.1, 0.5, -3.0]
+            ]
+          }
+        ]
+      }
+    }
+  ],
+  "cows": {
+    "halfSize": 0.7,
+    "hornRange": 16,
+    "fleeDistance": 5,
+    "fleeStep": 1,
+    "lateralDeadzone": 0.5,
+    "speed": 1.6,
+    "returnAfter": 25,
+    "returnMinPlayerDist": 25,
+    "bodyColors": ["#f2efe8", "#a67c52", "#3a3028"],
+    "model": {
+      "parts": [
+        { "size": [0.8, 0.8, 1.6], "pos": [0, 1.0, 0], "color": "$body" },
+        { "size": [0.4, 0.45, 0.5], "pos": [0, 1.25, 0.95], "color": "$body" },
+        { "size": [0.5, 0.08, 0.1], "pos": [0, 1.55, 1.0], "color": "#e8e0c8" },
+        { "size": [0.15, 0.6, 0.15], "pos": [-0.28, 0.3, 0.6], "color": "#3a3028" },
+        { "size": [0.15, 0.6, 0.15], "pos": [0.28, 0.3, 0.6], "color": "#3a3028" },
+        { "size": [0.15, 0.6, 0.15], "pos": [-0.28, 0.3, -0.6], "color": "#3a3028" },
+        { "size": [0.15, 0.6, 0.15], "pos": [0.28, 0.3, -0.6], "color": "#3a3028" },
+        { "size": [0.06, 0.5, 0.06], "pos": [0, 1.0, -0.85], "color": "#3a3028" }
+      ],
+      "wheels": []
+    },
+    "spots": [
+      { "x": 3, "z": 30, "axis": "z", "roadCenter": 0 },
+      { "x": -83, "z": -100, "axis": "z", "roadCenter": -80 },
+      { "x": 50, "z": 3, "axis": "x", "roadCenter": 0 },
+      { "x": 100, "z": 77, "axis": "x", "roadCenter": 80 },
+      { "x": 80, "z": -60, "axis": "z", "roadCenter": 80 },
+      { "x": -160, "z": 60, "axis": "z", "roadCenter": -160 },
+      { "x": -40, "z": 160, "axis": "x", "roadCenter": 160 }
+    ]
+  },
+  "horn": {
+    "freqs": [392, 494],
+    "waveform": "sawtooth",
+    "duration": 0.45,
+    "attack": 0.02,
+    "release": 0.1,
+    "gain": 0.18,
+    "filterHz": 1600,
+    "trafficPitch": 1.12,
+    "refDistance": 20
+  }
+}

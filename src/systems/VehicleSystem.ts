@@ -33,6 +33,11 @@ export class VehicleSystem {
     return collideVehicle(this.state, this.shape, colliders);
   }
 
+  /** Bounce off extra (moving) colliders. Returns the hardest impact speed. */
+  collide(colliders: readonly Aabb[]): number {
+    return collideVehicle(this.state, this.shape, colliders);
+  }
+
   /** Latest simulated pose (no interpolation). */
   current(): VehiclePose {
     return this.pose(1);
