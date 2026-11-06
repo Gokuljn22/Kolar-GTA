@@ -1,0 +1,19 @@
+{
+  "vehicles": [
+    {
+      "id": "auto"
+    },
+    {
+      "id": "moped",
+      "x": -87.6,
+      "z": -16,
+      "headingDeg": 0
+    },
+    {
+      "id": "car",
+      "x": 100,
+      "z": 98,
+      "headingDeg": 90
+    }
+  ]
+}

@@ -9,6 +9,8 @@ export interface VehiclePose {
   z: number;
   h: number;
   speed: number;
+  /** Steering -1..1 (+1 = left), for leaning. */
+  steer: number;
 }
 
 /** Owns one drivable vehicle's physics state, with previous state for interpolation. */
@@ -56,6 +58,7 @@ export class VehicleSystem {
       z: lerp(this.prev.z, s.z, alpha),
       h: lerp(this.prev.h, s.h, alpha),
       speed: Math.hypot(s.vx, s.vz),
+      steer: s.steer,
     };
   }
 

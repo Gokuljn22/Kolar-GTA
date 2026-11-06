@@ -13,6 +13,7 @@ export interface HudModel {
   kmh: number;
   clock: string;
   rain: boolean;
+  prompt: string | null;
 }
 
 export interface HudEnv {
@@ -27,6 +28,7 @@ export function buildHudModel(
   money: number,
   def: Pick<MissionDef, 'crates' | 'timer'>,
   env: HudEnv,
+  prompt: string | null = null,
 ): HudModel {
   const delivering = snap.phase === 'delivering';
   return {
@@ -42,5 +44,6 @@ export function buildHudModel(
     kmh: formatKmh(car.speed),
     clock: formatClock(env.hour),
     rain: env.rain,
+    prompt,
   };
 }

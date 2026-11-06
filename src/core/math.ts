@@ -5,3 +5,13 @@ export const smoothFactor = (k: number, dt: number): number => 1 - Math.exp(-k *
 export const DEG_TO_RAD = Math.PI / 180;
 /** Heading (0 faces +z) that points from the origin toward (dx, dz). */
 export const bearing = (dx: number, dz: number): number => Math.atan2(dx, dz);
+
+/** Wrap an angle to [-PI, PI). */
+export const wrapAngle = (a: number): number => {
+  const full = Math.PI * 2;
+  return ((((a + Math.PI) % full) + full) % full) - Math.PI;
+};
+
+/** Rotate `current` toward `target` by at most `maxStep` radians (shortest way). */
+export const turnToward = (current: number, target: number, maxStep: number): number =>
+  current + clamp(wrapAngle(target - current), -maxStep, maxStep);

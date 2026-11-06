@@ -10,22 +10,21 @@ export class EngineSound {
   constructor(
     private readonly hub: AudioHub,
     private readonly def: AudioDef['engine'],
-    private readonly maxSpeed: number,
   ) {}
 
-  update(speed: number): void {
+  update(speed: number, maxSpeed: number, active: boolean): void {
     const ctx = this.hub.context;
     if (!ctx) return;
     if (!this.osc || !this.gain) this.start(ctx);
     const d = this.def;
-    const t = clamp(speed / this.maxSpeed, 0, 1);
+    const t = clamp(speed / maxSpeed, 0, 1);
     this.osc?.frequency.setTargetAtTime(
       d.idleHz + speed * d.hzPerMps,
       ctx.currentTime,
       d.smoothing,
     );
     this.gain?.gain.setTargetAtTime(
-      d.idleGain + t * (d.maxGain - d.idleGain),
+      active ? d.idleGain + t * (d.maxGain - d.idleGain) : 0,
       ctx.currentTime,
       d.smoothing,
     );

@@ -36,3 +36,12 @@ export const SAVE_CONFIG = {
 } as const;
 
 export const HUD_CONFIG = { toastMs: 3200, toastFadeMs: 400, maxToasts: 3 } as const;
+
+export const ORBIT_CONFIG = {
+  yawSens: 0.005,
+  pitchSens: 0.004,
+  pitchMin: -0.4,
+  pitchMax: 1,
+  pitchHeight: 3,
+  returnRate: 2.5,
+} as const;

@@ -27,16 +27,16 @@ export class MissionSystem {
   ) {}
 
   /** Call once per fixed step. `impact` is the hardest collision speed this step. */
-  update(dt: number, car: CarSample, impact: number): void {
+  update(dt: number, car: CarSample, impact: number, inAuto = true): void {
     this.cooldown = Math.max(0, this.cooldown - dt);
     if (this.phase === 'pickup') {
-      if (canStopIn(car, this.def.pickup, this.def.stopSpeed)) this.load();
+      if (inAuto && canStopIn(car, this.def.pickup, this.def.stopSpeed)) this.load();
       return;
     }
     this.timeLeft -= dt;
     if (impact > this.def.crashSpeed && this.cooldown === 0) this.loseCrate();
     if (this.phase !== 'delivering' || !this.drop) return;
-    if (canStopIn(car, this.drop, this.def.stopSpeed)) this.deliver();
+    if (inAuto && canStopIn(car, this.drop, this.def.stopSpeed)) this.deliver();
     else if (this.timeLeft <= 0) this.fail('time');
   }
 

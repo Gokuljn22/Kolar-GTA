@@ -56,3 +56,19 @@ export function collideVehicle(
   }
   return impact;
 }
+
+/** Push a circle (x, z) out of boxes. No bounce: used for people on foot. */
+export function pushOutCircle(
+  p: { x: number; z: number },
+  radius: number,
+  groups: readonly (readonly Aabb[])[],
+): void {
+  for (const boxes of groups) {
+    for (const b of boxes) {
+      const hit = circleVsAabb(p.x, p.z, radius, b);
+      if (!hit) continue;
+      p.x += hit.nx * hit.depth;
+      p.z += hit.nz * hit.depth;
+    }
+  }
+}

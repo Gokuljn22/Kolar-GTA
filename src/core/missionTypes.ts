@@ -79,6 +79,8 @@ export interface GameEvents {
   'mission:aborted': Record<string, never>;
   'weather:rain': { raining: boolean };
   'vehicle:crashed': { impact: number };
+  'player:mode': { mode: 'driving' | 'walking'; vehicle: string | null };
+  'player:hint': { text: string };
   'horn:honked': { x: number; z: number; source: 'player' | 'traffic' };
 }
 

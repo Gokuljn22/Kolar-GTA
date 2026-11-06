@@ -21,16 +21,23 @@ export class ChaseCamera {
 
   constructor(
     private readonly camera: PerspectiveCamera,
-    private readonly config: ChaseConfig,
-    private readonly maxSpeed: number,
+    private config: ChaseConfig,
+    private maxSpeed: number,
   ) {}
 
-  update(dt: number, x: number, z: number, heading: number, speed: number): void {
+  /** Swap camera distances/FOV, e.g. between vehicle and on-foot views. */
+  setProfile(config: ChaseConfig, maxSpeed: number): void {
+    this.config = config;
+    this.maxSpeed = maxSpeed;
+  }
+
+  /** `yaw` is the direction the camera looks (0 = +z); `extraHeight` raises it (orbit pitch). */
+  update(dt: number, x: number, z: number, yaw: number, speed: number, extraHeight = 0): void {
     const c = this.config;
     this.target.set(
-      x - Math.sin(heading) * c.distance,
-      c.height,
-      z - Math.cos(heading) * c.distance,
+      x - Math.sin(yaw) * c.distance,
+      c.height + extraHeight,
+      z - Math.cos(yaw) * c.distance,
     );
     if (this.initialised) this.camera.position.lerp(this.target, smoothFactor(c.followRate, dt));
     else {

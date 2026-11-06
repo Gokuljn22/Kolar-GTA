@@ -30,6 +30,7 @@ export class Hud {
   private readonly speed: HTMLElement;
   private readonly clock: HTMLElement;
   private readonly rainTag: HTMLElement;
+  private readonly prompt: HTMLElement;
   private readonly toasts: HTMLElement;
   private readonly offs: (() => void)[] = [];
   private readonly timeouts = new Set<number>();
@@ -57,6 +58,7 @@ export class Hud {
     this.money = el('div', 'hud-money', fare);
     this.speed = el('div', 'hud-speed', fare);
 
+    this.prompt = el('div', 'hud-prompt', this.root);
     this.toasts = el('div', 'hud-toasts', this.root);
     document.body.appendChild(this.root);
 
@@ -70,6 +72,7 @@ export class Hud {
       bus.on('weather:rain', (e) =>
         this.toast(e.raining ? 'Rain started: less grip, +25% pay' : 'Rain stopped', 'info'),
       ),
+      bus.on('player:hint', (e) => this.toast(e.text, 'bad')),
       bus.on('mission:aborted', () => this.toast('Back at the market', 'info')),
       bus.on('mission:crateLost', (e) => this.toast(`Crate lost! ${e.remaining} left`, 'bad')),
       bus.on('mission:delivered', (e) =>
@@ -90,6 +93,8 @@ export class Hud {
     this.set(this.timer, m.timer ?? '');
     this.timer.classList.toggle('urgent', m.urgent);
     this.set(this.clock, m.clock);
+    this.set(this.prompt, m.prompt ?? '');
+    this.prompt.style.display = m.prompt ? 'block' : 'none';
     this.rainTag.style.display = m.rain ? 'block' : 'none';
     this.set(this.money, m.money);
     this.set(this.speed, `${m.kmh} km/h`);

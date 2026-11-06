@@ -6,5 +6,7 @@
   "handbrake": ["Space"],
   "horn": ["KeyH"],
   "rain": ["KeyR"],
-  "pause": ["KeyP", "Escape"]
+  "pause": ["KeyP", "Escape"],
+  "run": ["ShiftLeft", "ShiftRight"],
+  "enter": ["KeyF"]
 }

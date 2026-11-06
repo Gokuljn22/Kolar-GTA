@@ -19,10 +19,9 @@ export class AudioDirector {
     bus: EventBus<GameEvents>,
     audio: AudioDef,
     private readonly hornDef: HornDef,
-    maxSpeed: number,
     private readonly listener: () => { x: number; z: number },
   ) {
-    this.engine = new EngineSound(this.hub, audio.engine, maxSpeed);
+    this.engine = new EngineSound(this.hub, audio.engine);
     this.horn = new HornSound(this.hub, hornDef);
     this.crash = new CrashSound(this.hub, audio.crash);
     this.offs = [
@@ -31,8 +30,8 @@ export class AudioDirector {
     ];
   }
 
-  update(speed: number): void {
-    this.engine.update(speed);
+  update(speed: number, maxSpeed: number, active: boolean): void {
+    this.engine.update(speed, maxSpeed, active);
   }
 
   setPaused(paused: boolean): void {

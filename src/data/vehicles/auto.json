@@ -1,4 +1,12 @@
 {
+  "id": "auto",
+  "name": "auto",
+  "size": {
+    "length": 3.8,
+    "width": 1.5
+  },
+  "exitOffset": 1.4,
+  "carriesCrates": true,
   "handling": {
     "maxSpeed": 20,
     "reverseMax": 6,

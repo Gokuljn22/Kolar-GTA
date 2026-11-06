@@ -7,7 +7,7 @@ export class Headlight {
   private readonly light: SpotLight;
 
   constructor(
-    private readonly parent: Object3D,
+    private parent: Object3D,
     private readonly cfg: EnvironmentDef['headlight'],
   ) {
     this.light = new SpotLight(cfg.color, 0, cfg.distance, cfg.angle, cfg.penumbra, cfg.decay);
@@ -15,6 +15,14 @@ export class Headlight {
     const [ax = 0, ay = 0, az = 0] = cfg.aim;
     this.light.position.set(ox, oy, oz);
     this.light.target.position.set(ax, ay, az);
+    parent.add(this.light, this.light.target);
+  }
+
+  /** Move the light to another vehicle. */
+  attach(parent: Object3D): void {
+    if (parent === this.parent) return;
+    this.parent.remove(this.light, this.light.target);
+    this.parent = parent;
     parent.add(this.light, this.light.target);
   }
 

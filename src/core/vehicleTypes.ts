@@ -47,6 +47,18 @@ export interface VehicleModelDef {
 }
 
 export interface VehicleDef {
+  readonly id: string;
+  readonly name: string;
+  /** Footprint used for parked-vehicle obstacles. */
+  readonly size: { readonly length: number; readonly width: number };
+  /** Distance (m) to the side where the character appears when getting out. */
+  readonly exitOffset: number;
+  /** Only vehicles with a crate rack can load tomatoes. */
+  readonly carriesCrates: boolean;
+  /** Lean into turns (mopeds). */
+  readonly lean?: { readonly max: number; readonly rate: number };
+  /** Shown only while someone is driving. */
+  readonly rider?: VehicleModelDef;
   readonly handling: Handling;
   readonly collision: CollisionShape;
   readonly model: VehicleModelDef;
@@ -68,4 +80,13 @@ export interface VehicleState {
   vx: number;
   vz: number;
   steer: number;
+}
+
+export interface FleetDef {
+  readonly vehicles: readonly {
+    readonly id: string;
+    readonly x?: number;
+    readonly z?: number;
+    readonly headingDeg?: number;
+  }[];
 }
