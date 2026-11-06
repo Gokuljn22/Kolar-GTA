@@ -33,6 +33,7 @@ export class Hud {
   private readonly heatTag: HTMLElement;
   private readonly envBox: HTMLElement;
   private readonly prompt: HTMLElement;
+  private readonly lockHint: HTMLElement;
   private readonly toasts: HTMLElement;
   private readonly offs: (() => void)[] = [];
   private readonly timeouts = new Set<number>();
@@ -63,6 +64,9 @@ export class Hud {
     this.speed = el('div', 'hud-speed', fare);
 
     this.prompt = el('div', 'hud-prompt', this.root);
+    this.lockHint = el('div', 'hud-lockhint', this.root);
+    this.lockHint.textContent = 'Click to look around';
+    this.lockHint.style.display = 'none';
     this.toasts = el('div', 'hud-toasts', this.root);
     document.body.appendChild(this.root);
 
@@ -97,6 +101,11 @@ export class Hud {
         ),
       ),
     );
+  }
+
+  /** "Click to look around" while the mouse is not captured. */
+  setLockHint(visible: boolean): void {
+    this.lockHint.style.display = visible ? 'block' : 'none';
   }
 
   /** Put an element (the minimap) under the clock and tags. */

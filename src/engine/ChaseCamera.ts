@@ -14,6 +14,9 @@ export interface ChaseConfig {
 export const fovForSpeed = (speed: number, maxSpeed: number, base: number, max: number): number =>
   lerp(base, max, clamp(speed / maxSpeed, 0, 1));
 
+/** The camera never goes below this height (m), so it stays above the ground. */
+const MIN_CAMERA_HEIGHT = 0.6;
+
 export class ChaseCamera {
   private readonly target = new Vector3();
   private readonly look = new Vector3();
@@ -31,13 +34,18 @@ export class ChaseCamera {
     this.maxSpeed = maxSpeed;
   }
 
-  /** `yaw` is the direction the camera looks (0 = +z); `extraHeight` raises it (orbit pitch). */
-  update(dt: number, x: number, z: number, yaw: number, speed: number, extraHeight = 0): void {
+  /**
+   * `yaw` is the direction the camera looks (0 = +z). `pitch` (radians) swings the camera up
+   * over the target, and `zoom` scales how far it sits from it.
+   */
+  update(dt: number, x: number, z: number, yaw: number, speed: number, pitch = 0, zoom = 1): void {
     const c = this.config;
+    const distance = c.distance * zoom;
+    const flat = distance * Math.cos(pitch);
     this.target.set(
-      x - Math.sin(yaw) * c.distance,
-      c.height + extraHeight,
-      z - Math.cos(yaw) * c.distance,
+      x - Math.sin(yaw) * flat,
+      Math.max(MIN_CAMERA_HEIGHT, c.height * zoom + distance * Math.sin(pitch)),
+      z - Math.cos(yaw) * flat,
     );
     if (this.initialised) this.camera.position.lerp(this.target, smoothFactor(c.followRate, dt));
     else {

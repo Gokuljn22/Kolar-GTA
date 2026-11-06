@@ -216,3 +216,25 @@
     monospace;
   pointer-events: none;
 }
+
+.hud-lockhint {
+  position: absolute;
+  bottom: 40px;
+  left: 50%;
+  transform: translateX(-50%);
+  padding: 6px 14px;
+  background: rgba(15, 20, 30, 0.8);
+  border-radius: 8px;
+  font-size: 15px;
+}
+.pause-slider {
+  display: block;
+  margin-top: 14px;
+  font-size: 14px;
+  text-align: left;
+}
+.pause-slider input {
+  display: block;
+  width: 100%;
+  margin-top: 6px;
+}

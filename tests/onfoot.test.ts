@@ -2,8 +2,9 @@ import { describe, expect, it } from 'vitest';
 import { DEFS } from '../src/app/defs';
 import { Game, type PlayerInput } from '../src/app/Game';
 import type { FootCommand } from '../src/core/characterTypes';
-import { turnToward, wrapAngle } from '../src/core/math';
-import { dragPitch, dragYaw, relax } from '../src/core/orbit';
+import { DEG_TO_RAD, turnToward, wrapAngle } from '../src/core/math';
+import { ORBIT_CONFIG } from '../src/data/config';
+import { lookPitch, lookYaw, relax, zoomBy } from '../src/core/orbit';
 import { circleVsAabb } from '../src/systems/collision';
 import { rotatedHalf } from '../src/systems/Fleet';
 import { desiredVelocity } from '../src/systems/foot';
@@ -24,18 +25,21 @@ describe('angles and orbit', () => {
     expect(turnToward(0, Math.PI / 2, 0.1)).toBeCloseTo(0.1);
     expect(turnToward(3, -3, 1)).toBeGreaterThan(3); // crosses +-PI, not the long way round
   });
-  it('drag right turns the view right; pitch is clamped; yaw relaxes', () => {
-    const o = {
-      yawSens: 0.01,
-      pitchSens: 0.01,
-      pitchMin: -0.4,
-      pitchMax: 1,
-      pitchHeight: 3,
-      returnRate: 2,
-    };
-    expect(dragYaw(0, 100, o)).toBeCloseTo(-1);
-    expect(dragPitch(0, 1000, o)).toBe(1);
-    expect(dragPitch(0, -1000, o)).toBe(-0.4);
+  it('mouse right turns the view right; mouse up looks up; pitch stays within -10..60 degrees', () => {
+    const o = ORBIT_CONFIG;
+    expect(lookYaw(0, 100, o, 1)).toBeCloseTo(-100 * o.yawSens);
+    expect(lookYaw(0, 100, o, 2)).toBeCloseTo(-200 * o.yawSens);
+    expect(lookPitch(0, 1e6, o, 1, false)).toBeCloseTo(60 * DEG_TO_RAD);
+    expect(lookPitch(0, -1e6, o, 1, false)).toBeCloseTo(-10 * DEG_TO_RAD);
+    expect(lookPitch(0, -100, o, 1, false)).toBeLessThan(0); // up lowers the camera
+    expect(lookPitch(0.3, 100, o, 1, true)).toBeLessThan(0.3); // invert-Y flips it
+  });
+  it('wheel zooms between the limits and yaw relaxes', () => {
+    const o = ORBIT_CONFIG;
+    expect(zoomBy(1, 100, o)).toBeGreaterThan(1);
+    expect(zoomBy(1, -100, o)).toBeLessThan(1);
+    expect(zoomBy(1, 1e6, o)).toBe(o.zoomMax);
+    expect(zoomBy(1, -1e6, o)).toBe(o.zoomMin);
     expect(relax(1, 0, 2)).toBe(1);
     expect(relax(1, 10, 2)).toBeLessThan(0.001);
   });

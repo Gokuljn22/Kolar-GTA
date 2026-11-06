@@ -25,12 +25,18 @@ export function commandsFromKeys(held: ReadonlySet<string>, map: ControlMap): Dr
   };
 }
 
+/**
+ * Keyboard and mouse. The mouse is captured with the Pointer Lock API: click the game to lock,
+ * then mouse movement turns the camera. The browser releases the lock itself on Esc.
+ */
 export class InputManager {
   private held = new Set<string>();
   private pressed = new Set<string>();
-  private pointerDown = false;
-  private dragX = 0;
-  private dragY = 0;
+  private locked = false;
+  private lockLost = false;
+  private lookX = 0;
+  private lookY = 0;
+  private wheel = 0;
   private readonly onDown = (e: KeyboardEvent): void => {
     if (Object.values(this.map).some((keys) => keys.includes(e.code))) e.preventDefault();
     if (!e.repeat) this.pressed.add(e.code);
@@ -42,30 +48,62 @@ export class InputManager {
   private readonly onBlur = (): void => {
     this.held.clear();
     this.pressed.clear();
-    this.pointerDown = false;
   };
-  private readonly onPointerDown = (): void => {
-    this.pointerDown = true;
+  private readonly onMove = (e: MouseEvent): void => {
+    if (!this.locked) return;
+    this.lookX += e.movementX;
+    this.lookY += e.movementY;
   };
-  private readonly onPointerUp = (): void => {
-    this.pointerDown = false;
+  private readonly onWheel = (e: WheelEvent): void => {
+    if (!this.locked) return;
+    e.preventDefault();
+    this.wheel += e.deltaY;
   };
-  private readonly onPointerMove = (e: PointerEvent): void => {
-    if (!this.pointerDown) return;
-    this.dragX += e.movementX;
-    this.dragY += e.movementY;
+  private readonly onLockChange = (): void => {
+    const now = document.pointerLockElement === this.surface;
+    if (this.locked && !now) this.lockLost = true;
+    this.locked = now;
   };
+  private readonly onClick = (): void => this.requestLock();
 
   constructor(
     private readonly map: ControlMap,
+    private readonly surface: HTMLElement,
     private readonly target: Window = window,
   ) {
     target.addEventListener('keydown', this.onDown);
     target.addEventListener('keyup', this.onUp);
     target.addEventListener('blur', this.onBlur);
-    target.addEventListener('pointerdown', this.onPointerDown);
-    target.addEventListener('pointerup', this.onPointerUp);
-    target.addEventListener('pointermove', this.onPointerMove);
+    target.addEventListener('mousemove', this.onMove);
+    target.addEventListener('wheel', this.onWheel, { passive: false });
+    document.addEventListener('pointerlockchange', this.onLockChange);
+    surface.addEventListener('click', this.onClick);
+  }
+
+  get isLocked(): boolean {
+    return this.locked;
+  }
+
+  /** Capture the mouse. Browsers only allow this right after a click or key press. */
+  requestLock(): void {
+    if (this.locked) return;
+    try {
+      void Promise.resolve(this.surface.requestPointerLock()).catch(() => undefined);
+    } catch {
+      // Not allowed right now; the "Click to look around" hint stays up.
+    }
+  }
+
+  /** Give the mouse back, e.g. when pausing. */
+  unlock(): void {
+    if (this.locked) document.exitPointerLock();
+  }
+
+  /** True once if the lock was released since the last call (the player pressed Esc). */
+  consumeLockLost(): boolean {
+    const lost = this.lockLost;
+    this.lockLost = false;
+    return lost;
   }
 
   /** True once per key press (not while held). */
@@ -80,12 +118,11 @@ export class InputManager {
     return this.map[command].some((k) => this.held.has(k));
   }
 
-  /** Mouse movement while a button is held, since the last call. */
-  consumeDrag(): { dx: number; dy: number; active: boolean } {
-    const d = { dx: this.dragX, dy: this.dragY, active: this.pointerDown };
-    this.dragX = 0;
-    this.dragY = 0;
-    return d;
+  /** Mouse movement and wheel scroll since the last call. */
+  consumeLook(): { dx: number; dy: number; wheel: number } {
+    const look = { dx: this.lookX, dy: this.lookY, wheel: this.wheel };
+    this.lookX = this.lookY = this.wheel = 0;
+    return look;
   }
 
   read(): DriveInput {
@@ -96,9 +133,11 @@ export class InputManager {
     this.target.removeEventListener('keydown', this.onDown);
     this.target.removeEventListener('keyup', this.onUp);
     this.target.removeEventListener('blur', this.onBlur);
-    this.target.removeEventListener('pointerdown', this.onPointerDown);
-    this.target.removeEventListener('pointerup', this.onPointerUp);
-    this.target.removeEventListener('pointermove', this.onPointerMove);
+    this.target.removeEventListener('mousemove', this.onMove);
+    this.target.removeEventListener('wheel', this.onWheel);
+    document.removeEventListener('pointerlockchange', this.onLockChange);
+    this.surface.removeEventListener('click', this.onClick);
+    this.unlock();
     this.held.clear();
     this.pressed.clear();
   }

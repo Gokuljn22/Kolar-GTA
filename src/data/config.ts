@@ -44,10 +44,24 @@ export const HUD_CONFIG = {
 } as const;
 
 export const ORBIT_CONFIG = {
-  yawSens: 0.005,
-  pitchSens: 0.004,
-  pitchMin: -0.4,
-  pitchMax: 1,
-  pitchHeight: 3,
+  /** Radians of camera turn per mouse pixel at sensitivity 1. */
+  yawSens: 0.0025,
+  pitchSens: 0.002,
+  pitchMinDeg: -10,
+  pitchMaxDeg: 60,
+  /** In a vehicle the camera eases back behind it after the mouse is still this long. */
+  idleSeconds: 1.5,
   returnRate: 2.5,
+  zoomMin: 0.6,
+  zoomMax: 2,
+  zoomPerWheel: 0.001,
+} as const;
+
+export const MOUSE_CONFIG = {
+  sensitivity: 1,
+  sensitivityMin: 0.2,
+  sensitivityMax: 3,
+  sensitivityStep: 0.1,
+  invertY: false,
+  storageKey: 'kolar-gta.mouse-sensitivity',
 } as const;

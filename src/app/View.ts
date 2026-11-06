@@ -1,6 +1,6 @@
 import { ORBIT_CONFIG, CAMERA_CONFIG } from '../data/config';
 import { mulberry32 } from '../core/rng';
-import { CameraRig, type Drag } from '../engine/CameraRig';
+import { CameraRig, type Look, type LookSettings } from '../engine/CameraRig';
 import { CloudView } from '../engine/CloudView';
 import { CharacterModel } from '../engine/CharacterModel';
 import { CrateView } from '../engine/CrateView';
@@ -51,6 +51,7 @@ export class View {
   constructor(
     private readonly stage: Stage,
     private readonly game: Game,
+    settings: LookSettings,
   ) {
     const rng = mulberry32(DEFS.traffic.seed);
     const mission = DEFS.mission;
@@ -94,6 +95,7 @@ export class View {
       DEFS.character.camera,
       ORBIT_CONFIG,
       startMax,
+      settings,
     );
     this.audio = new AudioDirector(
       game.bus,
@@ -158,7 +160,7 @@ export class View {
   }
 
   /** `dt` is 0 while paused so animations freeze. */
-  render(alpha: number, dt: number, drag: Drag): void {
+  render(alpha: number, dt: number, look: Look): void {
     const { game } = this;
     const { player, fleet } = game;
     this.elapsed += dt;
@@ -188,7 +190,7 @@ export class View {
           speed: pose?.speed ?? 0,
           maxSpeed: item?.def.handling.maxSpeed ?? 1,
         };
-    this.rig.update(dt, player.mode, target, drag);
+    this.rig.update(dt, player.mode, target, look);
     this.atmosphere.update(dt, this.stage.camera, target.x, target.z);
     this.audio.update(target.speed, target.maxSpeed, !walking);
 
