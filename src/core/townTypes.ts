@@ -1,3 +1,5 @@
+import type { SignalPole } from './signalTypes';
+
 /** Shared shapes for the town: JSON definition (TownDef) and generated layout (TownLayout). */
 
 export type Shape = 'box' | 'cylinder' | 'cone';
@@ -61,6 +63,7 @@ export interface TreeSpec {
 
 export interface TownLayout {
   parts: Part[];
+  signalPoles: SignalPole[];
   lamps: LampSpec[];
   trees: TreeSpec[];
   signs: SignSpec[];

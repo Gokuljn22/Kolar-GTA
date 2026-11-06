@@ -82,6 +82,10 @@ export interface GameEvents {
   'player:mode': { mode: 'driving' | 'walking'; vehicle: string | null };
   'player:hint': { text: string };
   'ped:knocked': { x: number; z: number; speed: number };
+  'signal:redLightRun': { x: number; z: number };
+  'police:rammed': { x: number; z: number };
+  'police:caught': { fine: number; heat: number };
+  'heat:changed': { heat: number; name: string };
   'horn:honked': { x: number; z: number; source: 'player' | 'traffic' };
 }
 

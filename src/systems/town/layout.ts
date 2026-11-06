@@ -11,6 +11,8 @@ import type {
 import { buildBusStand, buildDhaba, buildMarket, buildPark, buildTemple } from './landmarks';
 import { box, cylinder, flat, toAabb } from './parts';
 import { buildOutskirts, buildStreetlights } from './scenery';
+import { buildSignals } from './signals';
+import type { SignalDef } from '../../core/signalTypes';
 
 export function buildRoads(r: RoadsDef): Part[] {
   const parts: Part[] = [];
@@ -104,7 +106,7 @@ function signPoles(s: SignSpec, def: TownDef): Part[] {
   );
 }
 
-export function generateTown(def: TownDef): TownLayout {
+export function generateTown(def: TownDef, signalDef?: SignalDef): TownLayout {
   const rng = mulberry32(def.seed);
   const lm = def.landmarks;
   const landmarkCentres = [lm.market, lm.busStand, lm.temple, lm.park];
@@ -117,12 +119,14 @@ export function generateTown(def: TownDef): TownLayout {
   const houses = buildHouses(def.blocks, def.roads.width, blocks, rng);
   const lights = buildStreetlights(def.roads, def.streetlights);
   const outskirts = buildOutskirts(def.outskirts, rng);
+  const signals = signalDef ? buildSignals(signalDef) : { parts: [], poles: [] };
 
   const parts: Part[] = [
     ...buildRoads(def.roads),
     ...houses,
     ...lights.poles,
     ...outskirts.trunks,
+    ...signals.parts,
     ...buildMarket(lm.market),
     ...buildBusStand(lm.busStand),
     ...buildTemple(lm.temple),
@@ -133,6 +137,7 @@ export function generateTown(def: TownDef): TownLayout {
 
   return {
     parts,
+    signalPoles: signals.poles,
     lamps: lights.lamps,
     trees: outskirts.trees,
     signs: def.signs,

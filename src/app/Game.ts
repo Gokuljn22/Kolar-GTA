@@ -1,7 +1,7 @@
 import { DEG_TO_RAD } from '../core/math';
 import type { FootCommand } from '../core/characterTypes';
 import { EventBus } from '../core/EventBus';
-import type { GameEvents } from '../core/missionTypes';
+import type { CarSample, GameEvents } from '../core/missionTypes';
 import { mulberry32 } from '../core/rng';
 import type { Aabb, TownLayout } from '../core/townTypes';
 import type { Obstacle } from '../core/trafficTypes';
@@ -9,10 +9,13 @@ import type { DriveInput } from '../core/vehicleTypes';
 import { IndexedDbMoneyStore } from '../engine/IndexedDbStore';
 import { SAVE_CONFIG } from '../data/config';
 import { CowSystem } from '../systems/CowSystem';
-import { Fleet } from '../systems/Fleet';
+import { Fleet, rotatedHalf } from '../systems/Fleet';
 import { FootSystem } from '../systems/FootSystem';
 import { MissionSystem } from '../systems/MissionSystem';
 import { PlayerSystem } from '../systems/PlayerSystem';
+import { HeatSystem } from '../systems/HeatSystem';
+import { PoliceSystem } from '../systems/PoliceSystem';
+import { SignalSystem } from '../systems/SignalSystem';
 import { PedestrianSystem, type Hitter, type PedContext } from '../systems/PedestrianSystem';
 import type { Threat } from '../systems/ped/threats';
 import { blockCenters, generateTown } from '../systems/town/layout';
@@ -34,18 +37,32 @@ export interface PlayerInput {
 /** All simulation: no rendering, no DOM. Step it with fixed time steps. */
 export class Game {
   readonly bus = new EventBus<GameEvents>();
-  readonly town: TownLayout = generateTown(DEFS.town);
+  readonly town: TownLayout = generateTown(DEFS.town, DEFS.signals);
   readonly fleet: Fleet;
   readonly foot = new FootSystem(DEFS.character);
   readonly player: PlayerSystem;
   readonly cows: CowSystem;
   readonly peds: PedestrianSystem;
+  readonly signals: SignalSystem;
+  readonly police: PoliceSystem;
+  readonly heat: HeatSystem;
   readonly traffic: TrafficSystem;
   readonly missions: MissionSystem;
   readonly wallet: WalletSystem;
   private readonly movers: Obstacle[];
   private readonly moverBoxes: Aabb[] = [];
   private readonly threats: Threat[] = [];
+  private readonly dynamicBoxes: Aabb[] = [];
+  private readonly policeBoxes: Aabb[] = [];
+  private readonly playerBox: Aabb = { minX: 0, maxX: 0, minZ: 0, maxZ: 0 };
+  private readonly playerObstacle: Obstacle = {
+    x: 0,
+    z: 0,
+    halfX: DEFS.traffic.honk.playerHalf,
+    halfZ: DEFS.traffic.honk.playerHalf,
+    kind: 'player',
+  };
+  private readonly patrolObstacles: Obstacle[];
   private readonly offs: (() => void)[];
 
   constructor() {
@@ -60,6 +77,18 @@ export class Game {
       rng,
       DEFS.ped,
     );
+    this.signals = new SignalSystem(DEFS.signals, this.bus);
+    this.police = new PoliceSystem(
+      DEFS.police,
+      DEFS.policeCar,
+      DEFS.heat,
+      DEFS.town.roads.lines,
+      this.bus,
+      this.town.colliders,
+      rng,
+      this.town.start,
+    );
+    this.heat = new HeatSystem(DEFS.heat, this.bus, (x, z) => this.police.nearestDistance(x, z));
     const lanes = buildLanes(
       DEFS.town.roads,
       DEFS.traffic.laneOffset,
@@ -69,9 +98,15 @@ export class Game {
       DEFS.traffic,
       lanes,
       this.bus,
-      [...this.cows.cows, ...this.fleet.obstacles, ...this.peds.peds],
+      [
+        ...this.cows.cows,
+        ...this.fleet.obstacles,
+        ...this.peds.peds,
+        ...this.police.cars.map((c) => c.obstacle),
+      ],
       [this.town.start],
       rng,
+      this.signals,
     );
     this.player = new PlayerSystem(
       this.fleet,
@@ -84,6 +119,13 @@ export class Game {
     this.missions = new MissionSystem(DEFS.mission, this.bus);
     this.wallet = new WalletSystem(this.bus, new IndexedDbMoneyStore(SAVE_CONFIG));
     this.movers = [...this.traffic.vehicles, ...this.cows.cows];
+    this.patrolObstacles = [
+      ...this.movers,
+      ...this.peds.peds,
+      ...this.fleet.obstacles,
+      ...this.police.cars.map((c) => c.obstacle),
+      this.playerObstacle,
+    ];
     this.offs = [
       this.bus.on('weather:rain', ({ raining }) => {
         this.fleet.setRain(raining);
@@ -102,21 +144,31 @@ export class Game {
     if (input.enter) player.toggle();
 
     const me = player.sample();
+    this.signals.update(dt);
     this.cows.update(dt, me);
     this.traffic.update(dt, me);
     fillAabbs(this.movers, this.moverBoxes);
+    this.policeBoxes.length = 0;
+    this.police.cars.forEach((c) => this.policeBoxes.push(c.box));
+    this.dynamicBoxes.length = 0;
+    this.dynamicBoxes.push(...this.moverBoxes, ...this.policeBoxes);
 
     let hit = 0;
     if (player.mode === 'driving') {
-      hit = fleet.update(dt, player.active, input.drive, this.town.colliders, this.moverBoxes);
+      hit = fleet.update(dt, player.active, input.drive, this.town.colliders, this.dynamicBoxes);
     } else {
-      fleet.update(dt, -1, input.drive, this.town.colliders, this.moverBoxes);
+      fleet.update(dt, -1, input.drive, this.town.colliders, this.dynamicBoxes);
       this.foot.update(dt, footCommand(input), input.camYaw, [
         this.town.colliders,
         this.moverBoxes,
         fleet.boxes,
       ]);
     }
+    const now = player.sample();
+    if (player.mode === 'driving') {
+      this.signals.watchRunner(me.x, me.z, now.x, now.z, player.heading());
+    }
+    this.updatePolice(dt, now);
     this.peds.update(dt, this.pedContext());
     if (hit >= DEFS.audio.crash.minImpact) this.bus.emit('vehicle:crashed', { impact: hit });
 
@@ -131,6 +183,28 @@ export class Game {
     auto?.system.teleport({ x: r.x, z: r.z, h: r.headingDeg * DEG_TO_RAD });
     this.player.reset(START_VEHICLE);
     this.missions.abort();
+  }
+
+  private updatePolice(dt: number, me: CarSample): void {
+    const item = this.player.activeItem();
+    this.playerObstacle.x = me.x;
+    this.playerObstacle.z = me.z;
+    if (item) {
+      const p = item.system.current();
+      const half = rotatedHalf(item.def.size, p.h);
+      this.playerBox.minX = p.x - half.halfX;
+      this.playerBox.maxX = p.x + half.halfX;
+      this.playerBox.minZ = p.z - half.halfZ;
+      this.playerBox.maxZ = p.z + half.halfZ;
+    }
+    this.police.update(dt, {
+      player: me,
+      heat: this.heat.heat,
+      dynamic: this.moverBoxes,
+      playerBox: item ? this.playerBox : null,
+      obstacles: this.patrolObstacles,
+    });
+    this.heat.update(dt, me, this.police.nearestDistance(me.x, me.z));
   }
 
   /** What pedestrians react to this step. */
@@ -170,6 +244,10 @@ export class Game {
   dispose(): void {
     this.offs.forEach((off) => off());
     [
+      this.heat,
+      this.police,
+      this.signals,
+      this.peds,
       this.player,
       this.foot,
       this.traffic,

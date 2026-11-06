@@ -14,11 +14,15 @@ export interface HudModel {
   clock: string;
   rain: boolean;
   prompt: string | null;
+  heat: number;
+  heatName: string;
 }
 
 export interface HudEnv {
   hour: number;
   rain: boolean;
+  heat?: number;
+  heatName?: string;
 }
 
 /** Pure: everything the HUD shows, derived from game state. */
@@ -45,5 +49,7 @@ export function buildHudModel(
     clock: formatClock(env.hour),
     rain: env.rain,
     prompt,
+    heat: env.heat ?? 0,
+    heatName: env.heatName ?? '',
   };
 }

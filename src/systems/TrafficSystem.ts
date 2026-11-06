@@ -2,6 +2,7 @@ import type { EventBus } from '../core/EventBus';
 import { clamp } from '../core/math';
 import type { CarSample, GameEvents } from '../core/missionTypes';
 import type { Obstacle, TrafficDef, TrafficKindDef } from '../core/trafficTypes';
+import type { SignalSystem } from './SignalSystem';
 import { nearestAhead, targetSpeed } from './traffic/following';
 import { laneToWorld, type Lane, type LaneSet } from './traffic/lanes';
 
@@ -40,6 +41,7 @@ export class TrafficSystem {
     cows: readonly Obstacle[],
     avoid: readonly AvoidPoint[],
     private readonly rng: () => number,
+    private readonly signals: SignalSystem | null = null,
   ) {
     const half = def.honk.playerHalf;
     this.playerObstacle = { x: 1e9, z: 1e9, halfX: half, halfZ: half, kind: 'player' };
@@ -65,7 +67,10 @@ export class TrafficSystem {
         f,
         v.ghost > 0,
       );
-      const target = hit ? targetSpeed(hit.gap, v.cruise, f) : v.cruise;
+      const stop =
+        this.signals?.stopGap(v.lane, v.s, v.spec.length / 2, v.speed, v.spec.decel) ?? null;
+      const gap = Math.min(hit ? hit.gap : Infinity, stop ?? Infinity);
+      const target = gap === Infinity ? v.cruise : targetSpeed(gap, v.cruise, f);
       v.speed += clamp(target - v.speed, -v.spec.decel * dt, v.spec.accel * dt);
 
       const stopped = v.speed < f.stoppedSpeed;

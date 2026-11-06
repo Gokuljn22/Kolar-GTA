@@ -44,7 +44,12 @@ const loop = new GameLoop(
   },
   (alpha) => {
     view.render(alpha, frameDt, input.consumeDrag());
-    const env = { hour: view.atmosphere.clock.hour, rain: view.atmosphere.weather.raining };
+    const env = {
+      hour: view.atmosphere.clock.hour,
+      rain: view.atmosphere.weather.raining,
+      heat: game.heat.heat,
+      heatName: game.heat.name,
+    };
     hud.render(
       buildHudModel(
         game.missions.snapshot(),

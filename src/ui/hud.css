@@ -184,3 +184,14 @@
   border-radius: 8px;
   font-size: 18px;
 }
+
+.hud-heat {
+  display: none;
+  margin-top: 6px;
+  padding: 4px 10px;
+  background: rgba(170, 30, 30, 0.9);
+  border-radius: 8px;
+  font-size: 13px;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+}

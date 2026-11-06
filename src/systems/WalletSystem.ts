@@ -10,7 +10,12 @@ export class WalletSystem {
     private readonly bus: EventBus<GameEvents>,
     private readonly store: MoneyStorage,
   ) {
-    this.off = bus.on('mission:delivered', ({ pay }) => this.add(pay));
+    const offPay = bus.on('mission:delivered', ({ pay }) => this.add(pay));
+    const offFine = bus.on('police:caught', ({ fine }) => this.add(-Math.min(fine, this.money)));
+    this.off = () => {
+      offPay();
+      offFine();
+    };
   }
 
   async load(): Promise<void> {

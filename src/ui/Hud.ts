@@ -30,6 +30,7 @@ export class Hud {
   private readonly speed: HTMLElement;
   private readonly clock: HTMLElement;
   private readonly rainTag: HTMLElement;
+  private readonly heatTag: HTMLElement;
   private readonly prompt: HTMLElement;
   private readonly toasts: HTMLElement;
   private readonly offs: (() => void)[] = [];
@@ -47,6 +48,7 @@ export class Hud {
 
     const env = el('div', 'hud-env', this.root);
     this.clock = el('div', 'hud-clock', env);
+    this.heatTag = el('div', 'hud-heat', env);
     this.rainTag = el('div', 'hud-rain', env);
     this.rainTag.textContent = 'RAIN +25% PAY';
 
@@ -72,6 +74,14 @@ export class Hud {
       bus.on('weather:rain', (e) =>
         this.toast(e.raining ? 'Rain started: less grip, +25% pay' : 'Rain stopped', 'info'),
       ),
+      bus.on('heat:changed', (e) =>
+        this.toast(
+          e.heat === 0 ? 'Heat cleared' : `Wanted: ${e.name}`,
+          e.heat === 0 ? 'good' : 'bad',
+        ),
+      ),
+      bus.on('police:caught', (e) => this.toast(`Busted! Fine ${formatMoney(e.fine)}`, 'bad')),
+      bus.on('signal:redLightRun', () => this.toast('You ran a red light!', 'bad')),
       bus.on('player:hint', (e) => this.toast(e.text, 'bad')),
       bus.on('mission:aborted', () => this.toast('Back at the market', 'info')),
       bus.on('mission:crateLost', (e) => this.toast(`Crate lost! ${e.remaining} left`, 'bad')),
@@ -93,6 +103,8 @@ export class Hud {
     this.set(this.timer, m.timer ?? '');
     this.timer.classList.toggle('urgent', m.urgent);
     this.set(this.clock, m.clock);
+    this.set(this.heatTag, m.heat > 0 ? `HEAT ${m.heat}  ${m.heatName.toUpperCase()}` : '');
+    this.heatTag.style.display = m.heat > 0 ? 'block' : 'none';
     this.set(this.prompt, m.prompt ?? '');
     this.prompt.style.display = m.prompt ? 'block' : 'none';
     this.rainTag.style.display = m.rain ? 'block' : 'none';

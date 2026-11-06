@@ -7,6 +7,8 @@ import { GuideArrow } from '../engine/GuideArrow';
 import { Headlight } from '../engine/Headlight';
 import { ModelPool } from '../engine/ModelPool';
 import { PedestrianView } from '../engine/PedestrianView';
+import { PoliceView } from '../engine/PoliceView';
+import { SignalView } from '../engine/SignalView';
 import { RingView } from '../engine/RingView';
 import { LampView } from '../engine/town/LampView';
 import { TownRenderer } from '../engine/town/TownRenderer';
@@ -32,6 +34,8 @@ export class View {
   private readonly trafficPool: ModelPool<Game['traffic']['vehicles'][number]>;
   private readonly cowPool: ModelPool<Game['cows']['cows'][number]>;
   private readonly pedView: PedestrianView;
+  private readonly policeView: PoliceView;
+  private readonly signalView: SignalView;
   private readonly crates: CrateView;
   private readonly ring: RingView;
   private readonly arrow: GuideArrow;
@@ -55,6 +59,8 @@ export class View {
     this.trees = new TreeSway(game.town.trees, DEFS.town.outskirts, DEFS.env.wind);
     this.headlight = new Headlight(startView.group, DEFS.env.headlight);
     this.pedView = new PedestrianView(game.peds.peds, DEFS.character.body, DEFS.ped);
+    this.policeView = new PoliceView(game.police.cars, DEFS.policeCar, DEFS.police.flash);
+    this.signalView = new SignalView(game.town.signalPoles, DEFS.signals);
     this.crates = new CrateView(startView.group, mission);
     this.ring = new RingView(mission.ring);
     this.arrow = new GuideArrow(mission.arrow);
@@ -82,8 +88,16 @@ export class View {
       ORBIT_CONFIG,
       startMax,
     );
-    this.audio = new AudioDirector(game.bus, DEFS.audio, DEFS.traffic.horn, () =>
-      game.player.sample(),
+    this.audio = new AudioDirector(
+      game.bus,
+      DEFS.audio,
+      DEFS.traffic.horn,
+      () => game.player.sample(),
+      DEFS.police.siren,
+      () => {
+        const me = game.player.sample();
+        return game.police.nearestChaser(me.x, me.z);
+      },
     );
 
     stage.scene.add(
@@ -95,6 +109,8 @@ export class View {
       this.trafficPool.group,
       this.cowPool.group,
       this.pedView.group,
+      this.policeView.group,
+      this.signalView.group,
       this.crates.world,
       this.ring.group,
       this.arrow.group,
@@ -178,6 +194,8 @@ export class View {
     this.trafficPool.update();
     this.cowPool.update();
     this.pedView.update();
+    this.policeView.update(alpha);
+    this.signalView.update((j, axis) => game.signals.light(j, axis));
     this.stage.renderer.render(this.stage.scene, this.stage.camera);
   }
 
@@ -192,6 +210,8 @@ export class View {
       this.trafficPool,
       this.cowPool,
       this.pedView,
+      this.policeView,
+      this.signalView,
       this.crates,
       this.arrow,
       this.ring,

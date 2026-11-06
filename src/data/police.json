@@ -1,0 +1,21 @@
+{
+  "count": 3,
+  "spawnClear": 40,
+  "patrolSpeed": 8,
+  "chaseSpeed": 23,
+  "minChaseSpeed": 3,
+  "approachGain": 1.2,
+  "straightRange": 32,
+  "reach": 6,
+  "repathSeconds": 1,
+  "steerGain": 2.5,
+  "lookAhead": 25,
+  "aheadMargin": 0.4,
+  "stopGap": 3,
+  "headway": 1.2,
+  "laneOffset": 3,
+  "stuck": { "seconds": 1.5, "reverse": 1.2, "minSpeed": 0.5, "wantSpeed": 2 },
+  "ram": { "distance": 2.4, "minSpeed": 3, "cooldown": 2 },
+  "flash": { "rate": 6 },
+  "siren": { "loHz": 650, "hiHz": 1150, "sweepHz": 1.4, "gain": 0.08, "refDistance": 40 }
+}

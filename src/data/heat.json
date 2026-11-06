@@ -1,0 +1,13 @@
+{
+  "names": ["Clear", "Whistle", "Fine", "Checkpoint", "Chase", "Full alert"],
+  "max": 5,
+  "pedHit": 1,
+  "pedHitNearPolice": 2,
+  "nearPolice": 50,
+  "ram": 1,
+  "redLight": 1,
+  "redLightPolice": 45,
+  "decay": { "range": 70, "seconds": 10 },
+  "caught": { "range": 5.5, "maxSpeed": 2.5, "seconds": 2.5, "finePerHeat": 150 },
+  "chasers": [0, 1, 1, 2, 2, 3]
+}

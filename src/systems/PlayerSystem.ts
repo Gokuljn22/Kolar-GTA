@@ -41,6 +41,12 @@ export class PlayerSystem {
     return { x: this.foot.x, z: this.foot.z, speed: this.foot.speed };
   }
 
+  /** Which way the player faces (vehicle heading, or facing on foot). */
+  heading(): number {
+    const it = this.activeItem();
+    return it ? it.system.current().h : this.foot.h;
+  }
+
   /** F pressed: get out when slow enough, or get into the nearest vehicle. */
   toggle(): void {
     if (this.mode === 'driving') this.getOut();
