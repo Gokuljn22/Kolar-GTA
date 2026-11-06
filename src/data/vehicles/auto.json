@@ -1,0 +1,20 @@
+{
+  "handling": {
+    "maxSpeed": 20,
+    "reverseMax": 6,
+    "accel": 9,
+    "brake": 20,
+    "steerRate": 2.3,
+    "grip": 7,
+    "coastDrag": 1.4,
+    "airDrag": 0.012,
+    "handbrakeTurnBoost": 1.6,
+    "handbrakeDecel": 6,
+    "handbrakeGrip": 1.6,
+    "rainGripFactor": 0.5,
+    "steerFullSpeed": 6,
+    "steerSpeedFade": 0.35,
+    "steerResponse": 8
+  },
+  "body": { "size": [1.6, 1.4, 2.6], "color": 16766720 }
+}

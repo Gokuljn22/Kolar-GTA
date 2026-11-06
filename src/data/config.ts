@@ -1,20 +1,29 @@
-export const CUBE_CONFIG = {
-  size: 1,
-  color: 0x44aa88,
-  spinX: 0.6,
-  spinY: 0.9,
+export const LOOP_CONFIG = { step: 1 / 60, maxFrame: 0.25 } as const;
+
+export const SCENE_CONFIG = {
+  background: 0x87b5d6,
+  lightColor: 0xffffff,
+  lightIntensity: 3,
+  lightPosition: [30, 60, 20],
+  ambientIntensity: 0.6,
+} as const;
+
+export const GROUND_CONFIG = {
+  size: 2000,
+  color: 0x6d8f4e,
+  gridDivisions: 200,
+  gridColor: 0x4f6b38,
+  gridLift: 0.02,
 } as const;
 
 export const CAMERA_CONFIG = {
-  fov: 60,
   near: 0.1,
-  far: 100,
-  distance: 3,
-} as const;
-
-export const SCENE_CONFIG = {
-  background: 0x202830,
-  lightColor: 0xffffff,
-  lightIntensity: 3,
-  lightPosition: [2, 3, 4],
+  far: 1500,
+  baseFov: 60,
+  maxFov: 82,
+  distance: 8,
+  height: 3.5,
+  lookHeight: 1,
+  /** Position follow rate (1/s); lower = more lag. */
+  followRate: 5,
 } as const;

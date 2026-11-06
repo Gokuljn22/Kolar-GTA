@@ -1,52 +1,107 @@
 import {
   AmbientLight,
   BoxGeometry,
-  Clock,
   Color,
   DirectionalLight,
+  GridHelper,
   Mesh,
   MeshStandardMaterial,
   PerspectiveCamera,
+  PlaneGeometry,
   Scene,
   WebGLRenderer,
 } from 'three';
-import { CAMERA_CONFIG, CUBE_CONFIG, SCENE_CONFIG } from './data/config';
+import { GameLoop } from './core/GameLoop';
+import type { VehicleDef } from './core/vehicleTypes';
+import controls from './data/controls.json';
+import autoDef from './data/vehicles/auto.json';
+import { CAMERA_CONFIG, GROUND_CONFIG, LOOP_CONFIG, SCENE_CONFIG } from './data/config';
+import { ChaseCamera } from './engine/ChaseCamera';
+import { InputManager, type ControlMap } from './engine/input';
+import { VehicleSystem } from './systems/VehicleSystem';
+
+const auto: VehicleDef = autoDef;
 
 const scene = new Scene();
 scene.background = new Color(SCENE_CONFIG.background);
 
 const camera = new PerspectiveCamera(
-  CAMERA_CONFIG.fov,
+  CAMERA_CONFIG.baseFov,
   window.innerWidth / window.innerHeight,
   CAMERA_CONFIG.near,
   CAMERA_CONFIG.far,
 );
-camera.position.z = CAMERA_CONFIG.distance;
 
 const renderer = new WebGLRenderer({ antialias: true });
 renderer.setSize(window.innerWidth, window.innerHeight);
 document.body.appendChild(renderer.domElement);
 
-const cube = new Mesh(
-  new BoxGeometry(CUBE_CONFIG.size, CUBE_CONFIG.size, CUBE_CONFIG.size),
-  new MeshStandardMaterial({ color: CUBE_CONFIG.color }),
+const ground = new Mesh(
+  new PlaneGeometry(GROUND_CONFIG.size, GROUND_CONFIG.size),
+  new MeshStandardMaterial({ color: GROUND_CONFIG.color }),
 );
-scene.add(cube);
+ground.rotation.x = -Math.PI / 2;
+const grid = new GridHelper(
+  GROUND_CONFIG.size,
+  GROUND_CONFIG.gridDivisions,
+  GROUND_CONFIG.gridColor,
+  GROUND_CONFIG.gridColor,
+);
+grid.position.y = GROUND_CONFIG.gridLift;
 
-const light = new DirectionalLight(SCENE_CONFIG.lightColor, SCENE_CONFIG.lightIntensity);
-light.position.set(...SCENE_CONFIG.lightPosition);
-scene.add(light, new AmbientLight(SCENE_CONFIG.lightColor, 0.5));
+const [bw = 1, bh = 1, bd = 1] = auto.body.size;
+const autoMesh = new Mesh(
+  new BoxGeometry(bw, bh, bd),
+  new MeshStandardMaterial({ color: auto.body.color }),
+);
 
-window.addEventListener('resize', () => {
+const sun = new DirectionalLight(SCENE_CONFIG.lightColor, SCENE_CONFIG.lightIntensity);
+sun.position.set(...SCENE_CONFIG.lightPosition);
+scene.add(
+  ground,
+  grid,
+  autoMesh,
+  sun,
+  new AmbientLight(SCENE_CONFIG.lightColor, SCENE_CONFIG.ambientIntensity),
+);
+
+const input = new InputManager(controls as ControlMap);
+const vehicle = new VehicleSystem(auto.handling);
+const chase = new ChaseCamera(camera, CAMERA_CONFIG, auto.handling.maxSpeed);
+
+let frameDt = 0;
+const loop = new GameLoop(
+  LOOP_CONFIG,
+  (step) => vehicle.update(step, input.read()),
+  (alpha) => {
+    const p = vehicle.pose(alpha);
+    autoMesh.position.set(p.x, bh / 2, p.z);
+    autoMesh.rotation.y = p.h;
+    chase.update(frameDt, p.x, p.z, p.h, p.speed);
+    renderer.render(scene, camera);
+  },
+);
+
+const onResize = (): void => {
   camera.aspect = window.innerWidth / window.innerHeight;
   camera.updateProjectionMatrix();
   renderer.setSize(window.innerWidth, window.innerHeight);
+};
+window.addEventListener('resize', onResize);
+
+let last = performance.now();
+renderer.setAnimationLoop((now: number) => {
+  frameDt = (now - last) / 1000;
+  last = now;
+  loop.frame(frameDt);
 });
 
-const clock = new Clock();
-renderer.setAnimationLoop(() => {
-  const dt = clock.getDelta();
-  cube.rotation.x += CUBE_CONFIG.spinX * dt;
-  cube.rotation.y += CUBE_CONFIG.spinY * dt;
-  renderer.render(scene, camera);
+import.meta.hot?.dispose(() => {
+  renderer.setAnimationLoop(null);
+  window.removeEventListener('resize', onResize);
+  input.dispose();
+  vehicle.dispose();
+  chase.dispose();
+  loop.dispose();
+  renderer.dispose();
 });
