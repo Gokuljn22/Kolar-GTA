@@ -1,91 +1,80 @@
-import { BoxGeometry, Group, Mesh, MeshStandardMaterial } from 'three';
-import type { Material } from 'three';
+import { Group, Matrix4, Mesh, MeshStandardMaterial } from 'three';
 import type { CharacterDef } from '../core/characterTypes';
-import { clamp } from '../core/math';
+import { gait, STANDING } from '../core/gait';
+import type { HumanoidDef, JointAngles } from '../core/humanoidTypes';
 import type { FootPose } from '../systems/FootSystem';
+import { wears } from './humanoid/bake';
+import { HumanoidGeometry, type SegmentKey, type Zone } from './humanoid/geometry';
+import { makeSegments, Skeleton } from './humanoid/skeleton';
 
-const PIVOT_HEIGHT_RATIO = 0.5;
+interface Piece {
+  mesh: Mesh;
+  key: SegmentKey;
+}
 
-/** Low-poly person: torso, head, and legs/arms hinged at hips/shoulders so they can swing. */
+/** The player on foot: a jointed low-poly person with a face, hair, hands and shoes. */
 export class CharacterModel {
   readonly group = new Group();
-  private readonly geometries: BoxGeometry[] = [];
-  private readonly materials: Material[] = [];
-  private readonly legs: Group[] = [];
-  private readonly arms: Group[] = [];
+  private readonly geometry: HumanoidGeometry;
+  private readonly skeleton: Skeleton;
+  private readonly segments = makeSegments();
+  private readonly materials: MeshStandardMaterial[] = [];
+  private readonly pieces: Piece[] = [];
+  private readonly body = new Matrix4();
   private phase = 0;
 
-  constructor(private readonly def: CharacterDef) {
-    const b = def.body;
-    const shirt = this.material(b.shirt);
-    const pants = this.material(b.pants);
-    const skin = this.material(b.skin);
-
-    const torsoY = b.legH + b.torsoH / 2;
-    this.addBox(b.torsoW, b.torsoH, b.torsoD, shirt, 0, torsoY, 0, this.group);
-    this.addBox(b.headS, b.headS, b.headS, skin, 0, b.legH + b.torsoH + b.headS / 2, 0, this.group);
-
-    for (const side of [-1, 1]) {
-      const leg = new Group();
-      leg.position.set(side * b.legX, b.legH, 0);
-      this.addBox(b.legW, b.legH, b.legD, pants, 0, -b.legH * PIVOT_HEIGHT_RATIO, 0, leg);
-      this.group.add(leg);
-      this.legs.push(leg);
-
-      const arm = new Group();
-      arm.position.set(side * b.armX, b.legH + b.torsoH - b.armW / 2, 0);
-      this.addBox(b.armW, b.armH, b.armD, shirt, 0, -b.armH * PIVOT_HEIGHT_RATIO, 0, arm);
-      this.group.add(arm);
-      this.arms.push(arm);
+  constructor(
+    def: CharacterDef,
+    private readonly humanoid: HumanoidDef,
+  ) {
+    this.geometry = new HumanoidGeometry(humanoid.dims);
+    this.skeleton = new Skeleton(humanoid.dims);
+    const mats = new Map<Zone, MeshStandardMaterial>();
+    const materialFor = (zone: Zone): MeshStandardMaterial => {
+      let m = mats.get(zone);
+      if (!m) {
+        m =
+          zone === 'detail'
+            ? new MeshStandardMaterial({ vertexColors: true, flatShading: true })
+            : new MeshStandardMaterial({ color: def.look[zone], flatShading: true });
+        mats.set(zone, m);
+        this.materials.push(m);
+      }
+      return m;
+    };
+    for (const part of this.geometry.parts) {
+      if (!wears(part, def.look)) continue;
+      for (const key of part.segments) {
+        const mesh = new Mesh(part.geometry, materialFor(part.zone));
+        mesh.matrixAutoUpdate = false;
+        mesh.frustumCulled = false;
+        mesh.castShadow = true;
+        this.pieces.push({ mesh, key });
+        this.group.add(mesh);
+      }
     }
     this.group.visible = false;
   }
 
-  /** Place the model and swing limbs by how fast the person is moving. */
+  /** Place the person and animate walking, running or jumping by how fast they move. */
   update(pose: FootPose, dt: number): void {
-    const s = this.def.swing;
-    this.group.position.set(pose.x, pose.y, pose.z);
-    this.group.rotation.y = pose.h;
-    this.phase += pose.speed * dt * s.strideRate;
-    const amount = pose.grounded ? clamp(pose.speed / this.def.runSpeed, 0, 1) : 0.5;
-    const swing = Math.sin(this.phase) * s.amplitude * amount;
-    const [legL, legR] = this.legs;
-    const [armL, armR] = this.arms;
-    if (legL && legR && armL && armR) {
-      legL.rotation.x = swing;
-      legR.rotation.x = -swing;
-      armL.rotation.x = -swing * s.armFactor;
-      armR.rotation.x = swing * s.armFactor;
+    const g = this.humanoid.gait;
+    this.phase += pose.speed * dt * g.stride;
+    const joints: JointAngles = pose.grounded
+      ? gait(this.phase, pose.speed / g.refSpeed, g)
+      : (this.humanoid.poses.air ?? STANDING);
+    this.body.makeRotationY(pose.h).setPosition(pose.x, pose.y + joints.bob, pose.z);
+    this.skeleton.compute(this.body, joints, this.segments);
+    for (const { mesh, key } of this.pieces) {
+      mesh.matrix.copy(this.segments[key]);
+      mesh.matrixWorldNeedsUpdate = true;
     }
   }
 
   dispose(): void {
-    this.geometries.forEach((g) => g.dispose());
+    this.geometry.dispose();
     this.materials.forEach((m) => m.dispose());
     this.group.clear();
-  }
-
-  private material(color: string): Material {
-    const m = new MeshStandardMaterial({ color, flatShading: true });
-    this.materials.push(m);
-    return m;
-  }
-
-  private addBox(
-    w: number,
-    h: number,
-    d: number,
-    material: Material,
-    x: number,
-    y: number,
-    z: number,
-    parent: Group,
-  ): void {
-    const geo = new BoxGeometry(w, h, d);
-    this.geometries.push(geo);
-    const mesh = new Mesh(geo, material);
-    mesh.position.set(x, y, z);
-    mesh.castShadow = true;
-    parent.add(mesh);
+    this.pieces.length = 0;
   }
 }

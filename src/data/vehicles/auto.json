@@ -79,5 +79,16 @@
         ]
       }
     ]
+  },
+  "rider": {
+    "pose": "auto",
+    "look": {
+      "skin": "#a8703a",
+      "shirt": "#8c7b5a",
+      "pants": "#3b3b3b",
+      "hair": "#2b1d12",
+      "hairStyle": 0
+    },
+    "offset": [0, -0.05, 0.12]
   }
 }

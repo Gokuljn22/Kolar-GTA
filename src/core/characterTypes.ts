@@ -1,3 +1,5 @@
+import type { Look } from './humanoidTypes';
+
 export interface CharacterDef {
   walkSpeed: number;
   runSpeed: number;
@@ -12,7 +14,6 @@ export interface CharacterDef {
   enterRange: number;
   /** Must be slower than this (m/s) to get out. */
   exitMaxSpeed: number;
-  swing: { amplitude: number; strideRate: number; armFactor: number };
   camera: {
     baseFov: number;
     maxFov: number;
@@ -21,23 +22,7 @@ export interface CharacterDef {
     lookHeight: number;
     followRate: number;
   };
-  body: {
-    legH: number;
-    legW: number;
-    legD: number;
-    legX: number;
-    torsoH: number;
-    torsoW: number;
-    torsoD: number;
-    armH: number;
-    armW: number;
-    armD: number;
-    armX: number;
-    headS: number;
-    skin: string;
-    shirt: string;
-    pants: string;
-  };
+  look: Look;
 }
 
 export interface FootCommand {

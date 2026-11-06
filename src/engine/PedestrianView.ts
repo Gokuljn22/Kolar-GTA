@@ -1,5 +1,4 @@
 import {
-  BoxGeometry,
   Color,
   Group,
   InstancedMesh,
@@ -8,159 +7,109 @@ import {
   Quaternion,
   Vector3,
 } from 'three';
-import type { CharacterDef } from '../core/characterTypes';
-import { clamp } from '../core/math';
+import { blendPose, gait, STANDING } from '../core/gait';
+import type { HumanoidDef } from '../core/humanoidTypes';
 import type { PedDef } from '../core/pedTypes';
 import type { Ped } from '../systems/PedestrianSystem';
+import { wears } from './humanoid/bake';
+import { HumanoidGeometry, type PartSpec } from './humanoid/geometry';
+import { makeSegments, Skeleton } from './humanoid/skeleton';
 
-const HALF = 0.5;
-const SIDES = [-1, 1] as const;
-const X_AXIS = new Vector3(1, 0, 0);
+const HALF_TURN = Math.PI / 2;
 const Y_AXIS = new Vector3(0, 1, 0);
+const X_AXIS = new Vector3(1, 0, 0);
 
-/** All pedestrians drawn with four InstancedMeshes: legs, arms, torsos, heads. */
+interface Layer {
+  part: PartSpec;
+  mesh: InstancedMesh;
+  /** Slot of each pedestrian in this layer, or -1 when they do not wear the part. */
+  slot: number[];
+}
+
+/**
+ * All pedestrians in a dozen InstancedMeshes (pelvis, torso, head, face, hair, dress, arms,
+ * legs, shoes). Each person has their own skin, hair, clothes, height and build.
+ */
 export class PedestrianView {
   readonly group = new Group();
-  private readonly geometry = new BoxGeometry(1, 1, 1);
-  private readonly material = new MeshStandardMaterial({ color: 0xffffff, flatShading: true });
-  private readonly legs: InstancedMesh;
-  private readonly arms: InstancedMesh;
-  private readonly torsos: InstancedMesh;
-  private readonly heads: InstancedMesh;
+  private readonly parts: HumanoidGeometry;
+  private readonly skeleton: Skeleton;
+  private readonly segments = makeSegments();
+  private readonly zoneMat = new MeshStandardMaterial({ color: 0xffffff, flatShading: true });
+  private readonly detailMat = new MeshStandardMaterial({ vertexColors: true, flatShading: true });
+  private readonly layers: Layer[] = [];
   private readonly root = new Matrix4();
-  private readonly part = new Matrix4();
-  private readonly out = new Matrix4();
+  private readonly lift = new Matrix4();
   private readonly pos = new Vector3();
   private readonly scale = new Vector3();
   private readonly qa = new Quaternion();
   private readonly qb = new Quaternion();
-  private readonly one = new Vector3(1, 1, 1);
 
   constructor(
     private readonly peds: readonly Ped[],
-    private readonly body: CharacterDef['body'],
-    private readonly def: Pick<PedDef, 'gait' | 'knock'>,
+    private readonly humanoid: HumanoidDef,
+    private readonly knock: PedDef['knock'],
   ) {
-    const n = peds.length;
-    const make = (count: number): InstancedMesh => {
-      const m = new InstancedMesh(this.geometry, this.material, count);
-      m.frustumCulled = false;
-      m.castShadow = true;
-      this.group.add(m);
-      return m;
-    };
-    this.legs = make(n * 2);
-    this.arms = make(n * 2);
-    this.torsos = make(n);
-    this.heads = make(n);
-    const c = new Color();
-    peds.forEach((p, i) => {
-      this.torsos.setColorAt(i, c.set(p.shirt));
-      this.heads.setColorAt(i, c.set(p.skin));
-      for (let s = 0; s < 2; s++) {
-        this.legs.setColorAt(i * 2 + s, c.set(p.pants));
-        this.arms.setColorAt(i * 2 + s, c.set(p.skin));
+    this.parts = new HumanoidGeometry(humanoid.dims);
+    this.skeleton = new Skeleton(humanoid.dims);
+    const tint = new Color();
+    for (const part of this.parts.parts) {
+      const slot: number[] = [];
+      let members = 0;
+      for (const p of peds) {
+        slot.push(wears(part, p.look) ? members++ : -1);
       }
-    });
+      if (members === 0) continue;
+      const per = part.segments.length;
+      const material = part.zone === 'detail' ? this.detailMat : this.zoneMat;
+      const mesh = new InstancedMesh(part.geometry, material, members * per);
+      mesh.frustumCulled = false;
+      mesh.castShadow = true;
+      peds.forEach((p, i) => {
+        const s = slot[i] as number;
+        if (s < 0 || part.zone === 'detail') return;
+        tint.set(p.look[part.zone]);
+        for (let k = 0; k < per; k++) mesh.setColorAt(s * per + k, tint);
+      });
+      this.layers.push({ part, mesh, slot });
+      this.group.add(mesh);
+    }
     this.update();
   }
 
   update(): void {
-    const b = this.body;
-    const g = this.def.gait;
+    const g = this.humanoid.gait;
+    const down = this.humanoid.poses.down ?? STANDING;
     this.peds.forEach((p, i) => {
+      this.qa.setFromAxisAngle(Y_AXIS, p.h);
+      this.qb.setFromAxisAngle(X_AXIS, p.fall * HALF_TURN);
       this.root.compose(
-        this.pos.set(p.x, p.fall * this.def.knock.lieLift, p.z),
-        this.qa
-          .setFromAxisAngle(Y_AXIS, p.h)
-          .multiply(this.qb.setFromAxisAngle(X_AXIS, p.fall * Math.PI * HALF)),
-        this.one,
+        this.pos.set(p.x, p.fall * this.knock.lieLift, p.z),
+        this.qa.multiply(this.qb),
+        this.scale.set(p.look.build * p.look.scale, p.look.scale, p.look.scale),
       );
-      const swing = Math.sin(p.phase) * g.amplitude * clamp(p.speed / g.refSpeed, 0, 1.3);
-      this.place(this.torsos, i, 0, b.legH + b.torsoH * HALF, 0, 0, b.torsoW, b.torsoH, b.torsoD);
-      this.place(
-        this.heads,
-        i,
-        0,
-        b.legH + b.torsoH + b.headS * HALF,
-        0,
-        0,
-        b.headS,
-        b.headS,
-        b.headS,
-      );
-      SIDES.forEach((side, s) => {
-        this.limb(
-          this.legs,
-          i * 2 + s,
-          side * b.legX,
-          b.legH,
-          side * swing,
-          b.legW,
-          b.legH,
-          b.legD,
+      const walking = gait(p.phase, p.speed / g.refSpeed, g);
+      const joints = p.fall > 0 ? blendPose(walking, down, p.fall) : walking;
+      this.root.multiply(this.lift.makeTranslation(0, joints.bob, 0));
+      this.skeleton.compute(this.root, joints, this.segments);
+      for (const layer of this.layers) {
+        const s = layer.slot[i] as number;
+        if (s < 0) continue;
+        const per = layer.part.segments.length;
+        layer.part.segments.forEach((key, k) =>
+          layer.mesh.setMatrixAt(s * per + k, this.segments[key]),
         );
-        this.limb(
-          this.arms,
-          i * 2 + s,
-          side * b.armX,
-          b.legH + b.torsoH - b.armW * HALF,
-          -side * swing,
-          b.armW,
-          b.armH,
-          b.armD,
-        );
-      });
+      }
     });
-    for (const m of [this.legs, this.arms, this.torsos, this.heads])
-      m.instanceMatrix.needsUpdate = true;
+    for (const layer of this.layers) layer.mesh.instanceMatrix.needsUpdate = true;
   }
 
   dispose(): void {
-    [this.legs, this.arms, this.torsos, this.heads].forEach((m) => m.dispose());
-    this.geometry.dispose();
-    this.material.dispose();
+    this.layers.forEach((l) => l.mesh.dispose());
+    this.parts.dispose();
+    this.zoneMat.dispose();
+    this.detailMat.dispose();
     this.group.clear();
-  }
-
-  /** A box centred at (x, y, z) in body space. */
-  private place(
-    mesh: InstancedMesh,
-    index: number,
-    x: number,
-    y: number,
-    z: number,
-    angle: number,
-    w: number,
-    h: number,
-    d: number,
-  ): void {
-    this.part.compose(
-      this.pos.set(x, y, z),
-      this.qa.setFromAxisAngle(X_AXIS, angle),
-      this.scale.set(w, h, d),
-    );
-    mesh.setMatrixAt(index, this.out.multiplyMatrices(this.root, this.part));
-  }
-
-  /** A limb hinged at (x, y, z) that hangs down and swings about the x axis. */
-  private limb(
-    mesh: InstancedMesh,
-    index: number,
-    x: number,
-    y: number,
-    angle: number,
-    w: number,
-    h: number,
-    d: number,
-  ): void {
-    this.qa.setFromAxisAngle(X_AXIS, angle);
-    // Centre of the limb sits h/2 below the hinge, rotated with it.
-    this.pos
-      .set(0, -h * HALF, 0)
-      .applyQuaternion(this.qa)
-      .add(this.scale.set(x, y, 0));
-    this.part.compose(this.pos, this.qa, this.scale.set(w, h, d));
-    mesh.setMatrixAt(index, this.out.multiplyMatrices(this.root, this.part));
+    this.layers.length = 0;
   }
 }

@@ -28,7 +28,7 @@ export class View {
   private readonly audio: AudioDirector;
   private readonly rig: CameraRig;
   private readonly vehicles: VehicleView[];
-  private readonly character = new CharacterModel(DEFS.character);
+  private readonly character = new CharacterModel(DEFS.character, DEFS.humanoid);
   private readonly townView: TownRenderer;
   private readonly lamps: LampView;
   private readonly lake: LakeView;
@@ -56,7 +56,7 @@ export class View {
     const mission = DEFS.mission;
     const startIndex = Math.max(0, game.fleet.indexOf(START_VEHICLE));
 
-    this.vehicles = game.fleet.items.map((it) => new VehicleView(it.def));
+    this.vehicles = game.fleet.items.map((it) => new VehicleView(it.def, DEFS.humanoid));
     const startView = this.vehicles[startIndex] as VehicleView;
     this.townView = new TownRenderer(game.town, DEFS.town);
     this.lamps = new LampView(game.town.lamps, DEFS.town.streetlights);
@@ -64,7 +64,7 @@ export class View {
     this.clouds = new CloudView(DEFS.env.clouds, rng);
     this.trees = new TreeSway(game.town.trees, DEFS.town.outskirts, DEFS.env.wind);
     this.headlight = new Headlight(startView.group, DEFS.env.headlight);
-    this.pedView = new PedestrianView(game.peds.peds, DEFS.character.body, DEFS.ped);
+    this.pedView = new PedestrianView(game.peds.peds, DEFS.humanoid, DEFS.ped.knock);
     this.policeView = new PoliceView(game.police.cars, DEFS.policeCar, DEFS.police.flash);
     this.signalView = new SignalView(game.town.signalPoles, DEFS.signals);
     this.crates = new CrateView(startView.group, mission);

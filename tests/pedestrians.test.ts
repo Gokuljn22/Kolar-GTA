@@ -52,7 +52,15 @@ describe('threats', () => {
 function setup() {
   const bus = new EventBus<GameEvents>();
   const blocks = blockCenters(DEFS.town.roads.lines);
-  const sys = new PedestrianSystem(def, blocks, bus, [], mulberry32(5), def);
+  const sys = new PedestrianSystem(
+    def,
+    blocks,
+    bus,
+    [],
+    mulberry32(5),
+    def,
+    DEFS.humanoid.gait.stride,
+  );
   return { bus, sys };
 }
 const quiet: PedContext = { hitter: null, threats: [], foot: null };

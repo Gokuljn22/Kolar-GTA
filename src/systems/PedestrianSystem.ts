@@ -1,6 +1,7 @@
 import type { EventBus } from '../core/EventBus';
 import { clamp, turnToward } from '../core/math';
 import type { GameEvents } from '../core/missionTypes';
+import type { Look } from '../core/humanoidTypes';
 import type { PedDef, PedState } from '../core/pedTypes';
 import type { Aabb } from '../core/townTypes';
 import type { Obstacle } from '../core/trafficTypes';
@@ -14,9 +15,8 @@ export interface Ped extends Obstacle {
   readonly loop: Loop;
   readonly dir: 1 | -1;
   readonly walkSpeed: number;
-  readonly skin: string;
-  readonly shirt: string;
-  readonly pants: string;
+  /** Clothes, skin and hair, plus overall height and width multipliers. */
+  readonly look: Look & { scale: number; build: number };
   state: PedState;
   /** Facing (0 = +z). */
   h: number;
@@ -68,7 +68,8 @@ export class PedestrianSystem {
     private readonly bus: EventBus<GameEvents>,
     statics: readonly Aabb[],
     private readonly rng: () => number,
-    palette: { skins: readonly string[]; shirts: readonly string[]; pants: readonly string[] },
+    palette: Pick<PedDef, 'skins' | 'shirts' | 'pants' | 'hairs'>,
+    private readonly stride: number,
   ) {
     const pick = (list: readonly string[]): string =>
       list[Math.floor(rng() * list.length)] as string;
@@ -84,9 +85,15 @@ export class PedestrianSystem {
         loop,
         dir: rng() < 0.5 ? 1 : -1,
         walkSpeed: between(def.speed),
-        skin: pick(palette.skins),
-        shirt: pick(palette.shirts),
-        pants: pick(palette.pants),
+        look: {
+          skin: pick(palette.skins),
+          shirt: pick(palette.shirts),
+          pants: pick(palette.pants),
+          hair: pick(palette.hairs),
+          hairStyle: rng() < def.femaleShare ? 1 : 0,
+          scale: between(def.heightRange),
+          build: between(def.buildRange),
+        },
         state: 'walk',
         x: at.x,
         z: at.z,
@@ -115,7 +122,7 @@ export class PedestrianSystem {
         this.move(p, dt);
         this.softPush(p, ctx);
       }
-      p.phase += p.speed * dt * this.def.gait.strideRate;
+      p.phase += p.speed * dt * this.stride;
       pushOutCircle(p, this.def.radius, [this.grid.near(p.x, p.z, this.def.radius)]);
     }
   }

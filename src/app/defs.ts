@@ -1,6 +1,7 @@
 import type { AudioDef } from '../core/audioTypes';
 import type { CharacterDef } from '../core/characterTypes';
 import type { EnvironmentDef } from '../core/environmentTypes';
+import type { HumanoidDef } from '../core/humanoidTypes';
 import type { MissionDef } from '../core/missionTypes';
 import type { PedDef } from '../core/pedTypes';
 import type { HeatDef, PoliceDef } from '../core/policeTypes';
@@ -14,6 +15,7 @@ import envJson from '../data/environment.json';
 import fleetJson from '../data/fleet.json';
 import tomato from '../data/missions/tomato.json';
 import heatJson from '../data/heat.json';
+import humanoidJson from '../data/humanoid.json';
 import pedJson from '../data/pedestrians.json';
 import policeJson from '../data/police.json';
 import signalsJson from '../data/signals.json';
@@ -34,6 +36,7 @@ export const DEFS = {
   audio: audioJson as AudioDef,
   mission: tomato as MissionDef,
   character: playerJson as CharacterDef,
+  humanoid: humanoidJson as HumanoidDef,
   ped: pedJson as PedDef,
   signals: signalsJson as SignalDef,
   heat: heatJson as HeatDef,

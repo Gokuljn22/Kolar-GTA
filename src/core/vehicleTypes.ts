@@ -1,3 +1,5 @@
+import type { RiderDef } from './humanoidTypes';
+
 export interface Handling {
   readonly maxSpeed: number;
   readonly reverseMax: number;
@@ -57,8 +59,8 @@ export interface VehicleDef {
   readonly carriesCrates: boolean;
   /** Lean into turns (mopeds). */
   readonly lean?: { readonly max: number; readonly rate: number };
-  /** Shown only while someone is driving. */
-  readonly rider?: VehicleModelDef;
+  /** A person drawn on the vehicle while it is driven. */
+  readonly rider?: RiderDef;
   readonly handling: Handling;
   readonly collision: CollisionShape;
   readonly model: VehicleModelDef;

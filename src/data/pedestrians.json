@@ -7,7 +7,10 @@
   "turnRate": 8,
   "lookAhead": 1.5,
   "pushFactor": 0.5,
-  "idle": { "chancePerSecond": 0.04, "time": [2, 5] },
+  "idle": {
+    "chancePerSecond": 0.04,
+    "time": [2, 5]
+  },
   "flee": {
     "vehicleSpeed": 5,
     "vehicleRange": 9,
@@ -24,7 +27,6 @@
     "slideDecay": 4,
     "lieLift": 0.15
   },
-  "gait": { "strideRate": 3.2, "amplitude": 0.9, "refSpeed": 1.6 },
   "skins": ["#f1c27d", "#e0ac69", "#c68642", "#8d5524", "#6b4226"],
   "shirts": [
     "#d9534f",
@@ -36,5 +38,9 @@
     "#e67e22",
     "#34495e"
   ],
-  "pants": ["#2c3e66", "#3b3b3b", "#6b4f2a", "#556b2f", "#1f2d3a"]
+  "pants": ["#2c3e66", "#3b3b3b", "#6b4f2a", "#556b2f", "#1f2d3a"],
+  "femaleShare": 0.4,
+  "heightRange": [0.93, 1.07],
+  "buildRange": [0.92, 1.1],
+  "hairs": ["#16110d", "#1c1410", "#2b1d12", "#3d2a1a", "#6e6e6e", "#a0a0a0"]
 }

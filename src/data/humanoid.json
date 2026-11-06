@@ -1,0 +1,149 @@
+{
+  "dims": {
+    "hipY": 0.9,
+    "hipX": 0.09,
+    "shoulderX": 0.22,
+    "shoulderY": 1.4,
+    "thigh": 0.45,
+    "shin": 0.4,
+    "ankle": 0.05,
+    "upperArm": 0.29,
+    "forearm": 0.27,
+    "pelvis": {
+      "w": 0.32,
+      "h": 0.16,
+      "d": 0.2
+    },
+    "torso": {
+      "y": 0.92,
+      "h": 0.52,
+      "topW": 0.4,
+      "botW": 0.3,
+      "depthRatio": 0.6
+    },
+    "neck": {
+      "r": 0.045,
+      "h": 0.1
+    },
+    "head": {
+      "y": 1.64,
+      "rx": 0.095,
+      "ry": 0.115,
+      "rz": 0.105
+    },
+    "hair": {
+      "pad": 0.008,
+      "tilt": -0.45,
+      "cap": 0.58,
+      "longW": 0.21,
+      "longH": 0.32,
+      "longD": 0.07
+    },
+    "dress": {
+      "h": 0.5,
+      "topW": 0.3,
+      "botW": 0.46,
+      "depthRatio": 0.8
+    },
+    "limb": {
+      "thighTop": 0.085,
+      "thighBot": 0.065,
+      "shinTop": 0.06,
+      "shinBot": 0.042,
+      "armTop": 0.05,
+      "armBot": 0.042,
+      "foreTop": 0.04,
+      "foreBot": 0.03,
+      "handW": 0.07,
+      "handH": 0.08,
+      "handD": 0.035,
+      "shoeW": 0.1,
+      "shoeH": 0.07,
+      "shoeD": 0.26,
+      "shoeZ": 0.06
+    },
+    "face": {
+      "eyeX": 0.038,
+      "eyeY": 0.02,
+      "eyeW": 0.02,
+      "eyeH": 0.014,
+      "browY": 0.045,
+      "browW": 0.036,
+      "mouthY": -0.045,
+      "mouthW": 0.05,
+      "noseW": 0.022,
+      "noseH": 0.04,
+      "earH": 0.04
+    },
+    "colors": {
+      "eye": "#1a1210",
+      "brow": "#2a1d14",
+      "mouth": "#8a3b3b",
+      "shoe": "#2b2220"
+    }
+  },
+  "gait": {
+    "stride": 3.2,
+    "hip": 0.55,
+    "knee": 0.9,
+    "shoulder": 0.45,
+    "elbowRest": 0.08,
+    "elbowBase": 0.12,
+    "elbowAmp": 0.45,
+    "lean": 0.08,
+    "bob": 0.025,
+    "refSpeed": 1.6,
+    "maxAmount": 3.6,
+    "runGain": 0.25
+  },
+  "poses": {
+    "air": {
+      "hipL": 0.6,
+      "hipR": -0.2,
+      "kneeL": 1,
+      "kneeR": 0.3,
+      "shoulderL": -0.7,
+      "shoulderR": -0.7,
+      "elbowL": 0.3,
+      "elbowR": 0.3,
+      "lean": 0.05,
+      "bob": 0
+    },
+    "down": {
+      "hipL": 0.15,
+      "hipR": -0.1,
+      "kneeL": 0.2,
+      "kneeR": 0.1,
+      "shoulderL": -0.5,
+      "shoulderR": 0.3,
+      "elbowL": 0.4,
+      "elbowR": 0.2,
+      "lean": 0,
+      "bob": 0
+    },
+    "moped": {
+      "hipL": 1.3,
+      "hipR": 1.3,
+      "kneeL": 1.4,
+      "kneeR": 1.4,
+      "shoulderL": 1.5,
+      "shoulderR": 1.5,
+      "elbowL": 0.15,
+      "elbowR": 0.15,
+      "lean": 0.55,
+      "bob": 0
+    },
+    "auto": {
+      "hipL": 1.35,
+      "hipR": 1.35,
+      "kneeL": 1.2,
+      "kneeR": 1.2,
+      "shoulderL": 0.7,
+      "shoulderR": 0.7,
+      "elbowL": 0.9,
+      "elbowR": 0.9,
+      "lean": 0.1,
+      "bob": 0
+    }
+  }
+}

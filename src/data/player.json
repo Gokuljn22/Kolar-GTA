@@ -8,11 +8,6 @@
   "radius": 0.4,
   "enterRange": 3.4,
   "exitMaxSpeed": 3,
-  "swing": {
-    "amplitude": 0.9,
-    "strideRate": 3.2,
-    "armFactor": 0.8
-  },
   "camera": {
     "baseFov": 60,
     "maxFov": 68,
@@ -21,21 +16,11 @@
     "lookHeight": 1.3,
     "followRate": 8
   },
-  "body": {
-    "legH": 0.75,
-    "legW": 0.2,
-    "legD": 0.22,
-    "legX": 0.13,
-    "torsoH": 0.65,
-    "torsoW": 0.5,
-    "torsoD": 0.28,
-    "armH": 0.6,
-    "armW": 0.14,
-    "armD": 0.16,
-    "armX": 0.33,
-    "headS": 0.26,
+  "look": {
     "skin": "#c68642",
     "shirt": "#d9534f",
-    "pants": "#2c3e66"
+    "pants": "#2c3e66",
+    "hair": "#1c1410",
+    "hairStyle": 0
   }
 }
