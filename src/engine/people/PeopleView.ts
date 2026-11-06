@@ -135,7 +135,7 @@ export class PeopleView implements PeopleRenderer {
     this.root.compose(
       this.pos.set(
         f.x,
-        (out.sink + this.kneeSink(spec)) * spec.height + joints.bob * spec.height,
+        (f.lift ?? 0) + (out.sink + this.kneeSink(spec) + joints.bob) * spec.height,
         f.z,
       ),
       this.qa.multiply(this.qb),

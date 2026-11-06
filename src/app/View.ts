@@ -2,12 +2,12 @@ import { ORBIT_CONFIG, CAMERA_CONFIG } from '../data/config';
 import { mulberry32 } from '../core/rng';
 import { CameraRig, type Look, type LookSettings } from '../engine/CameraRig';
 import { CloudView } from '../engine/CloudView';
-import { CharacterModel } from '../engine/CharacterModel';
 import { CrateView } from '../engine/CrateView';
 import { GuideArrow } from '../engine/GuideArrow';
 import { Headlight } from '../engine/Headlight';
 import { ModelPool } from '../engine/ModelPool';
 import { ProceduralCharacterFactory, type PeopleRenderer } from '../engine/people/CharacterFactory';
+import { HeroAnimator, headTurn, heroSpec } from '../systems/people/hero';
 import { PoliceView } from '../engine/PoliceView';
 import { SignalView } from '../engine/SignalView';
 import { RingView } from '../engine/RingView';
@@ -28,7 +28,8 @@ export class View {
   private readonly audio: AudioDirector;
   private readonly rig: CameraRig;
   private readonly vehicles: VehicleView[];
-  private readonly character = new CharacterModel(DEFS.character, DEFS.humanoid);
+  private readonly hero: PeopleRenderer;
+  private readonly heroAnim = new HeroAnimator(DEFS.character.anim, DEFS.humanoid.anim);
   private readonly townView: TownRenderer;
   private readonly lamps: LampView;
   private readonly lake: LakeView;
@@ -68,6 +69,9 @@ export class View {
     this.pedView = new ProceduralCharacterFactory(DEFS.humanoid).createPeople(
       game.peds.peds.map((p) => p.spec),
     );
+    this.hero = new ProceduralCharacterFactory(DEFS.humanoid).createPeople([
+      heroSpec(DEFS.character.look, DEFS.people),
+    ]);
     this.policeView = new PoliceView(game.police.cars, DEFS.policeCar, DEFS.police.flash);
     this.signalView = new SignalView(game.town.signalPoles, DEFS.signals);
     this.crates = new CrateView(startView.group, mission);
@@ -118,7 +122,7 @@ export class View {
       this.clouds.group,
       this.trees.group,
       ...this.vehicles.map((v) => v.group),
-      this.character.group,
+      this.hero.group,
       this.trafficPool.group,
       this.cowPool.group,
       this.pedView.group,
@@ -139,6 +143,9 @@ export class View {
       }),
       game.bus.on('mission:delivered', () => this.crates.setCount(0)),
       game.bus.on('mission:failed', () => this.crates.setCount(0)),
+      game.bus.on('player:mode', ({ mode }) => {
+        if (mode === 'walking') this.heroAnim.trigger('exit');
+      }),
       game.bus.on('mission:aborted', () => {
         this.crates.setCount(0);
         this.rig.snap();
@@ -171,8 +178,26 @@ export class View {
       const occupied = player.mode === 'driving' && player.active === i;
       this.vehicles[i]?.update(it.system.pose(alpha), occupied, dt);
     });
-    this.character.group.visible = player.mode === 'walking';
-    if (player.mode === 'walking') this.character.update(game.foot.pose(), dt);
+    this.hero.group.visible = player.mode === 'walking';
+    if (player.mode === 'walking') {
+      const foot = game.foot.pose();
+      const c = DEFS.character.anim;
+      this.hero.update(
+        [
+          {
+            x: foot.x,
+            z: foot.z,
+            heading: foot.h,
+            state: this.heroAnim.step(dt, foot.grounded, foot.speed),
+            speed: foot.speed,
+            lookYaw: headTurn(foot.h, this.rig.yaw, c.headTurnMax, c.headTurnShare),
+            detail: 2,
+            lift: foot.y,
+          },
+        ],
+        dt,
+      );
+    }
 
     const item = fleet.items[player.active];
     const pose = item?.system.pose(alpha);
@@ -225,7 +250,7 @@ export class View {
     [
       this.audio,
       this.rig,
-      this.character,
+      this.hero,
       this.atmosphere,
       this.trafficPool,
       this.cowPool,

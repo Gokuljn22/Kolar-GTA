@@ -2,7 +2,7 @@
   "walkSpeed": 1.9,
   "runSpeed": 5.6,
   "acceleration": 12,
-  "turnRate": 12,
+  "turnRate": 8,
   "jumpSpeed": 6,
   "gravity": 18,
   "radius": 0.4,
@@ -27,5 +27,11 @@
     "moustache": true,
     "bindi": false,
     "bag": false
+  },
+  "anim": {
+    "idleBelow": 0.15,
+    "runAbove": 3.6,
+    "headTurnMax": 0.7,
+    "headTurnShare": 0.6
   }
 }

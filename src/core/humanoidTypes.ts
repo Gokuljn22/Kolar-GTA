@@ -100,6 +100,8 @@ export interface PersonFrame {
   lookYaw: number;
   /** 0 hidden, 1 reduced animation rate, 2 full. */
   detail: 0 | 1 | 2;
+  /** Height above the ground (m), e.g. while jumping. */
+  lift?: number;
 }
 
 export interface AnimDef {

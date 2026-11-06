@@ -23,6 +23,15 @@ export interface CharacterDef {
     followRate: number;
   };
   look: Look;
+  anim: {
+    /** Slower than this (m/s) the character stands. */
+    idleBelow: number;
+    /** Faster than this (m/s) the character runs instead of walking. */
+    runAbove: number;
+    /** Most the head turns toward the camera (radians), and how much of the camera angle it follows. */
+    headTurnMax: number;
+    headTurnShare: number;
+  };
 }
 
 export interface FootCommand {
