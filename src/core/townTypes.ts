@@ -1,0 +1,238 @@
+/** Shared shapes for the town: JSON definition (TownDef) and generated layout (TownLayout). */
+
+export type Shape = 'box' | 'cylinder' | 'cone';
+
+/** Axis-aligned primitive centred at (x, y, z). Cylinders/cones use w as diameter. */
+export interface Part {
+  shape: Shape;
+  x: number;
+  y: number;
+  z: number;
+  w: number;
+  h: number;
+  d: number;
+  color: string;
+  solid: boolean;
+}
+
+export interface Aabb {
+  minX: number;
+  maxX: number;
+  minZ: number;
+  maxZ: number;
+}
+
+export interface SignSpec {
+  lines: string[];
+  x: number;
+  y: number;
+  z: number;
+  w: number;
+  h: number;
+  /** Radians; 0 faces +z. */
+  rotY: number;
+  bg: string;
+  fg: string;
+}
+
+export interface Placement {
+  x: number;
+  z: number;
+  /** Heading in radians; 0 faces +z. */
+  h: number;
+}
+
+export interface TownLayout {
+  parts: Part[];
+  signs: SignSpec[];
+  colliders: Aabb[];
+  start: Placement;
+}
+
+export interface RoadsDef {
+  lines: number[];
+  width: number;
+  extent: number;
+  color: string;
+  thickness: number;
+  highway: {
+    z: number;
+    width: number;
+    halfLength: number;
+    color: string;
+    lineColor: string;
+    lineWidth: number;
+  };
+}
+
+export interface BlocksDef {
+  size: number;
+  cells: number;
+  setback: number;
+  gap: number;
+  skipChance: number;
+  minSize: number;
+  maxSize: number;
+  floorHeight: number;
+  minFloors: number;
+  maxFloors: number;
+  roofOverhang: number;
+  roofThickness: number;
+  tankChance: number;
+  tank: { diameter: number; height: number; colors: string[] };
+  pastels: string[];
+  roofColors: string[];
+}
+
+export interface PlazaDef {
+  w: number;
+  d: number;
+  color: string;
+  height: number;
+}
+
+export interface MarketDef {
+  x: number;
+  z: number;
+  plaza: PlazaDef;
+  stalls: {
+    perSide: number;
+    inset: number;
+    spacing: number;
+    w: number;
+    h: number;
+    d: number;
+    awningHeight: number;
+    awningThickness: number;
+    awningOverhang: number;
+    tableColor: string;
+    awningColors: string[];
+    tomatoColor: string;
+    tomatoHeight: number;
+    tomatoMargin: number;
+  };
+}
+
+export interface BusStandDef {
+  x: number;
+  z: number;
+  plaza: PlazaDef;
+  shelter: {
+    offsetZ: number;
+    w: number;
+    d: number;
+    h: number;
+    pillar: number;
+    roofThickness: number;
+    color: string;
+    roofColor: string;
+  };
+  buses: {
+    count: number;
+    w: number;
+    h: number;
+    d: number;
+    offsetZ: number;
+    spacing: number;
+    colors: string[];
+    glassColor: string;
+    glassHeight: number;
+    glassY: number;
+  };
+}
+
+export interface TempleDef {
+  x: number;
+  z: number;
+  plaza: PlazaDef;
+  hall: {
+    offsetZ: number;
+    w: number;
+    d: number;
+    h: number;
+    color: string;
+    roofColor: string;
+    roofThickness: number;
+  };
+  tower: {
+    offsetZ: number;
+    tiers: number;
+    baseW: number;
+    tierH: number;
+    shrink: number;
+    colors: string[];
+    topColor: string;
+    topD: number;
+    topH: number;
+  };
+}
+
+export interface ParkDef {
+  x: number;
+  z: number;
+  plaza: PlazaDef;
+  path: { width: number; color: string; thickness: number };
+  trees: {
+    grid: number;
+    spacing: number;
+    jitter: number;
+    trunkD: number;
+    trunkH: number;
+    crownD: number;
+    crownH: number;
+    trunkColor: string;
+    crownColors: string[];
+  };
+}
+
+export interface DhabaDef {
+  x: number;
+  z: number;
+  plaza: PlazaDef;
+  building: {
+    offsetZ: number;
+    w: number;
+    d: number;
+    h: number;
+    color: string;
+    roofColor: string;
+    roofThickness: number;
+  };
+  charpoys: {
+    count: number;
+    spacing: number;
+    offsetZ: number;
+    w: number;
+    d: number;
+    h: number;
+    color: string;
+  };
+  truck: {
+    offsetX: number;
+    w: number;
+    h: number;
+    d: number;
+    color: string;
+    cabColor: string;
+    cabD: number;
+    cabH: number;
+  };
+}
+
+export interface TownDef {
+  seed: number;
+  start: { x: number; z: number; headingDeg: number };
+  roads: RoadsDef;
+  blocks: BlocksDef;
+  landmarks: {
+    market: MarketDef;
+    busStand: BusStandDef;
+    temple: TempleDef;
+    park: ParkDef;
+    dhaba: DhabaDef;
+  };
+  signPoleWidth: number;
+  signPoleInset: number;
+  signPoleColor: string;
+  signs: SignSpec[];
+}

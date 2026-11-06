@@ -19,14 +19,35 @@ export interface Handling {
   readonly steerResponse: number;
 }
 
-export interface VehicleBody {
+/** Vehicle collision: circles along the heading axis. */
+export interface CollisionShape {
+  readonly radius: number;
+  /** Circle centres, metres along the heading from the vehicle origin. */
+  readonly offsets: readonly number[];
+  /** 0 = dead stop, 1 = perfect bounce. */
+  readonly restitution: number;
+}
+
+export interface ModelPart {
   readonly size: readonly number[];
-  readonly color: number;
+  readonly pos: readonly number[];
+  readonly color: string;
+}
+
+export interface VehicleModelDef {
+  readonly parts: readonly ModelPart[];
+  readonly wheels: {
+    readonly radius: number;
+    readonly width: number;
+    readonly color: string;
+    readonly positions: readonly (readonly number[])[];
+  };
 }
 
 export interface VehicleDef {
   readonly handling: Handling;
-  readonly body: VehicleBody;
+  readonly collision: CollisionShape;
+  readonly model: VehicleModelDef;
 }
 
 export interface DriveInput {

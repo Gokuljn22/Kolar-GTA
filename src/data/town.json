@@ -1,0 +1,242 @@
+{
+  "seed": 20240601,
+  "start": { "x": -78, "z": -3, "headingDeg": 90 },
+  "roads": {
+    "lines": [-160, -80, 0, 80, 160],
+    "width": 12,
+    "extent": 166,
+    "color": "#3a3d42",
+    "thickness": 0.04,
+    "highway": {
+      "z": -215,
+      "width": 20,
+      "halfLength": 400,
+      "color": "#2e3034",
+      "lineColor": "#f2d64b",
+      "lineWidth": 0.3
+    }
+  },
+  "blocks": {
+    "size": 80,
+    "cells": 3,
+    "setback": 2,
+    "gap": 2,
+    "skipChance": 0.1,
+    "minSize": 10,
+    "maxSize": 16,
+    "floorHeight": 3.2,
+    "minFloors": 1,
+    "maxFloors": 4,
+    "roofOverhang": 0.4,
+    "roofThickness": 0.3,
+    "tankChance": 0.5,
+    "tank": { "diameter": 1.6, "height": 1.4, "colors": ["#2a2f3a", "#35506b", "#6b7b8c"] },
+    "pastels": [
+      "#f6c1c7",
+      "#fde2b3",
+      "#c9e4c5",
+      "#bfd8f2",
+      "#e3c9f0",
+      "#fff3b0",
+      "#f7d5b8",
+      "#c5ece6"
+    ],
+    "roofColors": ["#a85a4a", "#8c8c94", "#b9774f"]
+  },
+  "landmarks": {
+    "market": {
+      "x": -40,
+      "z": -40,
+      "plaza": { "w": 64, "d": 64, "color": "#b8a98a", "height": 0.06 },
+      "stalls": {
+        "perSide": 5,
+        "inset": 24,
+        "spacing": 9,
+        "w": 4,
+        "h": 1,
+        "d": 2.6,
+        "awningHeight": 2.6,
+        "awningThickness": 0.15,
+        "awningOverhang": 0.5,
+        "tableColor": "#8a6a44",
+        "awningColors": ["#d94f4f", "#f2f2f2", "#e8a33d", "#4f9a5a"],
+        "tomatoColor": "#d62828",
+        "tomatoHeight": 0.3,
+        "tomatoMargin": 0.6
+      }
+    },
+    "busStand": {
+      "x": 120,
+      "z": 120,
+      "plaza": { "w": 60, "d": 60, "color": "#8d8d92", "height": 0.06 },
+      "shelter": {
+        "offsetZ": 22,
+        "w": 14,
+        "d": 4,
+        "h": 3,
+        "pillar": 0.4,
+        "roofThickness": 0.2,
+        "color": "#555a63",
+        "roofColor": "#c2503a"
+      },
+      "buses": {
+        "count": 3,
+        "w": 10,
+        "h": 3.2,
+        "d": 2.8,
+        "offsetZ": -18,
+        "spacing": 14,
+        "colors": ["#c8372d", "#2d6cc8", "#e0a21f"],
+        "glassColor": "#26323f",
+        "glassHeight": 0.9,
+        "glassY": 1.8
+      }
+    },
+    "temple": {
+      "x": -120,
+      "z": 120,
+      "plaza": { "w": 60, "d": 60, "color": "#d9cfb8", "height": 0.06 },
+      "hall": {
+        "offsetZ": 14,
+        "w": 20,
+        "d": 14,
+        "h": 6,
+        "color": "#f1e3c8",
+        "roofColor": "#b5502f",
+        "roofThickness": 0.6
+      },
+      "tower": {
+        "offsetZ": -12,
+        "tiers": 5,
+        "baseW": 12,
+        "tierH": 3.5,
+        "shrink": 0.78,
+        "colors": ["#e2c58e", "#c9553d", "#e2c58e", "#c9553d", "#e2c58e"],
+        "topColor": "#e4b422",
+        "topD": 1.6,
+        "topH": 2.4
+      }
+    },
+    "park": {
+      "x": 40,
+      "z": 120,
+      "plaza": { "w": 64, "d": 64, "color": "#7fb069", "height": 0.06 },
+      "path": { "width": 3, "color": "#d8caa4", "thickness": 0.02 },
+      "trees": {
+        "grid": 4,
+        "spacing": 14,
+        "jitter": 2,
+        "trunkD": 0.7,
+        "trunkH": 3,
+        "crownD": 5,
+        "crownH": 5,
+        "trunkColor": "#6b4a2b",
+        "crownColors": ["#2f7d3c", "#3f9148", "#5aa65a"]
+      }
+    },
+    "dhaba": {
+      "x": 120,
+      "z": -233,
+      "plaza": { "w": 40, "d": 16, "color": "#b9a47c", "height": 0.06 },
+      "building": {
+        "offsetZ": -5,
+        "w": 16,
+        "d": 6,
+        "h": 3.6,
+        "color": "#e9d8b4",
+        "roofColor": "#7a4b2e",
+        "roofThickness": 0.4
+      },
+      "charpoys": {
+        "count": 4,
+        "spacing": 4,
+        "offsetZ": 1.5,
+        "w": 2,
+        "d": 1.2,
+        "h": 0.5,
+        "color": "#b5483a"
+      },
+      "truck": {
+        "offsetX": -14,
+        "w": 2.6,
+        "h": 3.4,
+        "d": 9,
+        "color": "#e07a1f",
+        "cabColor": "#2f6fb0",
+        "cabD": 2.5,
+        "cabH": 4
+      }
+    }
+  },
+  "signPoleWidth": 0.3,
+  "signPoleInset": 0.5,
+  "signPoleColor": "#4a4a4a",
+  "signs": [
+    {
+      "lines": ["ಟೊಮೇಟೊ ಮಾರುಕಟ್ಟೆ", "TOMATO MARKET"],
+      "x": -40,
+      "y": 5,
+      "z": -9,
+      "w": 12,
+      "h": 3,
+      "rotY": 0,
+      "bg": "#b3261e",
+      "fg": "#ffffff"
+    },
+    {
+      "lines": ["ಬಸ್ ನಿಲ್ದಾಣ", "BUS STAND"],
+      "x": 120,
+      "y": 5,
+      "z": 88,
+      "w": 10,
+      "h": 3,
+      "rotY": 3.14159265,
+      "bg": "#1d4f91",
+      "fg": "#ffffff"
+    },
+    {
+      "lines": ["ದೇವಸ್ಥಾನ", "TEMPLE"],
+      "x": -120,
+      "y": 5,
+      "z": 88,
+      "w": 10,
+      "h": 3,
+      "rotY": 3.14159265,
+      "bg": "#e08a1e",
+      "fg": "#2b1a05"
+    },
+    {
+      "lines": ["ಉದ್ಯಾನವನ", "PARK"],
+      "x": 40,
+      "y": 5,
+      "z": 88,
+      "w": 10,
+      "h": 3,
+      "rotY": 3.14159265,
+      "bg": "#2e7d32",
+      "fg": "#ffffff"
+    },
+    {
+      "lines": ["ಧಾಬಾ", "DHABA"],
+      "x": 120,
+      "y": 5,
+      "z": -226.5,
+      "w": 10,
+      "h": 2.5,
+      "rotY": 0,
+      "bg": "#6d3b1a",
+      "fg": "#ffe9b0"
+    },
+    {
+      "lines": ["ಕೋಲಾರಕ್ಕೆ ಸ್ವಾಗತ", "WELCOME TO KOLAR"],
+      "x": 0,
+      "y": 8,
+      "z": 168,
+      "w": 16,
+      "h": 3.5,
+      "rotY": 3.14159265,
+      "bg": "#124559",
+      "fg": "#ffffff"
+    }
+  ]
+}

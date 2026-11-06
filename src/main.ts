@@ -1,6 +1,5 @@
 import {
   AmbientLight,
-  BoxGeometry,
   Color,
   DirectionalLight,
   GridHelper,
@@ -12,15 +11,21 @@ import {
   WebGLRenderer,
 } from 'three';
 import { GameLoop } from './core/GameLoop';
+import type { TownDef } from './core/townTypes';
 import type { VehicleDef } from './core/vehicleTypes';
 import controls from './data/controls.json';
+import townJson from './data/town.json';
 import autoDef from './data/vehicles/auto.json';
 import { CAMERA_CONFIG, GROUND_CONFIG, LOOP_CONFIG, SCENE_CONFIG } from './data/config';
 import { ChaseCamera } from './engine/ChaseCamera';
 import { InputManager, type ControlMap } from './engine/input';
+import { TownRenderer } from './engine/town/TownRenderer';
+import { VehicleModel } from './engine/VehicleModel';
+import { generateTown } from './systems/town/layout';
 import { VehicleSystem } from './systems/VehicleSystem';
 
 const auto: VehicleDef = autoDef;
+const town = generateTown(townJson as TownDef);
 
 const scene = new Scene();
 scene.background = new Color(SCENE_CONFIG.background);
@@ -49,34 +54,32 @@ const grid = new GridHelper(
 );
 grid.position.y = GROUND_CONFIG.gridLift;
 
-const [bw = 1, bh = 1, bd = 1] = auto.body.size;
-const autoMesh = new Mesh(
-  new BoxGeometry(bw, bh, bd),
-  new MeshStandardMaterial({ color: auto.body.color }),
-);
+const autoModel = new VehicleModel(auto.model);
+const townView = new TownRenderer(town);
 
 const sun = new DirectionalLight(SCENE_CONFIG.lightColor, SCENE_CONFIG.lightIntensity);
 sun.position.set(...SCENE_CONFIG.lightPosition);
 scene.add(
   ground,
   grid,
-  autoMesh,
+  townView.group,
+  autoModel.group,
   sun,
   new AmbientLight(SCENE_CONFIG.lightColor, SCENE_CONFIG.ambientIntensity),
 );
 
 const input = new InputManager(controls as ControlMap);
-const vehicle = new VehicleSystem(auto.handling);
+const vehicle = new VehicleSystem(auto.handling, auto.collision, town.start);
 const chase = new ChaseCamera(camera, CAMERA_CONFIG, auto.handling.maxSpeed);
 
 let frameDt = 0;
 const loop = new GameLoop(
   LOOP_CONFIG,
-  (step) => vehicle.update(step, input.read()),
+  (step) => vehicle.update(step, input.read(), town.colliders),
   (alpha) => {
     const p = vehicle.pose(alpha);
-    autoMesh.position.set(p.x, bh / 2, p.z);
-    autoMesh.rotation.y = p.h;
+    autoModel.group.position.set(p.x, 0, p.z);
+    autoModel.group.rotation.y = p.h;
     chase.update(frameDt, p.x, p.z, p.h, p.speed);
     renderer.render(scene, camera);
   },
@@ -102,6 +105,8 @@ import.meta.hot?.dispose(() => {
   input.dispose();
   vehicle.dispose();
   chase.dispose();
+  autoModel.dispose();
+  townView.dispose();
   loop.dispose();
   renderer.dispose();
 });

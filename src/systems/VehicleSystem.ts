@@ -1,5 +1,7 @@
 import { lerp } from '../core/math';
-import type { DriveInput, Handling, VehicleState } from '../core/vehicleTypes';
+import type { Aabb, Placement } from '../core/townTypes';
+import type { CollisionShape, DriveInput, Handling, VehicleState } from '../core/vehicleTypes';
+import { collideVehicle } from './collision';
 import { drive } from './drive';
 
 export interface VehiclePose {
@@ -11,15 +13,24 @@ export interface VehiclePose {
 
 /** Owns one drivable vehicle's physics state, with previous state for interpolation. */
 export class VehicleSystem {
-  private state: VehicleState = { x: 0, z: 0, h: 0, vx: 0, vz: 0, steer: 0 };
-  private prev = { x: 0, z: 0, h: 0 };
+  private state: VehicleState;
+  private prev: { x: number; z: number; h: number };
   rain = false;
 
-  constructor(private readonly handling: Handling) {}
+  constructor(
+    private readonly handling: Handling,
+    private readonly shape: CollisionShape,
+    private readonly start: Placement,
+  ) {
+    this.state = this.freshState();
+    this.prev = { x: start.x, z: start.z, h: start.h };
+  }
 
-  update(dt: number, input: DriveInput): void {
+  /** Advance one fixed step. Returns the hardest impact speed this step (0 = none). */
+  update(dt: number, input: DriveInput, colliders: readonly Aabb[]): number {
     this.prev = { x: this.state.x, z: this.state.z, h: this.state.h };
     drive(this.state, input, dt, this.handling, this.rain);
+    return collideVehicle(this.state, this.shape, colliders);
   }
 
   pose(alpha: number): VehiclePose {
@@ -33,6 +44,10 @@ export class VehicleSystem {
   }
 
   dispose(): void {
-    this.state = { x: 0, z: 0, h: 0, vx: 0, vz: 0, steer: 0 };
+    this.state = this.freshState();
+  }
+
+  private freshState(): VehicleState {
+    return { x: this.start.x, z: this.start.z, h: this.start.h, vx: 0, vz: 0, steer: 0 };
   }
 }
