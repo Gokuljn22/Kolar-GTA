@@ -63,6 +63,34 @@ export interface BehaviorCfg {
   loopWander: number[];
   jogWander: number[];
   playStay: number[];
+  /** Chance per second that a walker stops for a moment, and for how long. */
+  walkPause: number;
+  walkPauseRange: number[];
+  /** Look at the player inside this range (m), at most this far (rad) from straight ahead, turning the head this fast (rad/s). */
+  lookRange: number;
+  lookMax: number;
+  lookRate: number;
+  /** Turn to look at a horn this close (m) for this long (s). */
+  hornLookRange: number;
+  hornLook: number;
+  /** Idle head glancing: amplitude (rad) and rate (rad/s). */
+  glanceAmount: number;
+  glanceRate: number;
+  /** Fast vehicles (m/s) passing this close (m) make people step back this far (m) for this long (s). */
+  stepBackSpeed: number;
+  stepBackDist: number;
+  stepBackMove: number;
+  stepBackTime: number;
+  /** After an accident (impact m/s), people within this range (m) walk up to a ring of this radius (m) and stay this long (s). */
+  gatherRange: number;
+  gatherImpact: number;
+  gatherRing: number[];
+  gatherTime: number[];
+  /** People step onto a crossing only with at least this many seconds of red left. */
+  minRedLeft: number;
+  /** Side-by-side gap (m) for walking pairs, and how much faster a follower walks to catch up. */
+  pairGap: number;
+  pairCatchUp: number;
   /** Seconds between behaviour-tree runs for people near / far from the player. */
   treeEvery: number;
   treeEveryFar: number;

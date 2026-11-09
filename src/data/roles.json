@@ -312,6 +312,26 @@
     "jogWander": [50, 100],
     "playStay": [1.5, 3.5],
     "treeEvery": 0.25,
-    "treeEveryFar": 1
+    "treeEveryFar": 1,
+    "walkPause": 0.01,
+    "walkPauseRange": [0.8, 2],
+    "lookRange": 8,
+    "lookMax": 1,
+    "lookRate": 4,
+    "hornLookRange": 20,
+    "hornLook": 2,
+    "glanceAmount": 0.35,
+    "glanceRate": 0.7,
+    "stepBackSpeed": 6,
+    "stepBackDist": 2.8,
+    "stepBackMove": 1.5,
+    "stepBackTime": 0.8,
+    "gatherRange": 25,
+    "gatherImpact": 10,
+    "gatherRing": [3, 6],
+    "gatherTime": [20, 35],
+    "minRedLeft": 3,
+    "pairGap": 0.9,
+    "pairCatchUp": 1.4
   }
 }

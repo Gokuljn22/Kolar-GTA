@@ -20,7 +20,7 @@ export interface Intent {
 }
 
 /** Reactions that interrupt the daily routine. */
-export type Reaction = 'normal' | 'flee' | 'down' | 'gather';
+export type Reaction = 'normal' | 'flee' | 'down' | 'gather' | 'back';
 
 /** Scratch space behaviour trees share with the system. */
 export interface Blackboard {

@@ -1,7 +1,7 @@
 import type { EventBus } from '../core/EventBus';
 import type { GameEvents } from '../core/missionTypes';
 import type { Light, SignalDef } from '../core/signalTypes';
-import { phaseAt } from './signals/cycle';
+import { phaseAt, redLeft } from './signals/cycle';
 import type { Lane } from './traffic/lanes';
 
 export interface Junction {
@@ -47,6 +47,12 @@ export class SignalSystem {
     const j = this.junctions[index];
     if (!j) return 'green';
     return phaseAt(this.def.cycle, this.time, j.offset)[axis];
+  }
+
+  /** Seconds of red left for traffic along `axis` at a junction (0 if it is not red). */
+  redLeft(index: number, axis: 'x' | 'z'): number {
+    const j = this.junctions[index];
+    return j ? redLeft(this.def.cycle, this.time, j.offset, axis) : 0;
   }
 
   /**

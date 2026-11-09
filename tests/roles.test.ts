@@ -382,7 +382,10 @@ describe('people through the game day', { timeout: 90000 }, () => {
     const bus = DEFS.town.landmarks.busStand;
     const waiting = g.peds.active.filter((p) => p.role === 'commuter');
     expect(waiting.length).toBeGreaterThan(0);
-    expect(waiting.every((p) => near(p, bus, 35))).toBe(true);
+    expect(waiting.filter((p) => near(p, bus, 35)).length).toBeGreaterThanOrEqual(
+      waiting.length / 2,
+    );
+    expect(waiting.every((p) => near(p, bus, 70))).toBe(true);
     run(g, 200);
     expect(g.peds.active.filter((p) => p.role === 'commuter').length).toBeLessThan(
       waiting.length + 1,

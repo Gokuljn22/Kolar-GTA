@@ -79,6 +79,10 @@ export class Game {
         town: DEFS.town,
         layout: this.town,
         signals: DEFS.signals,
+        crossing: {
+          light: (j, axis) => this.signals.light(j, axis),
+          redLeft: (j, axis) => this.signals.redLeft(j, axis),
+        },
       },
       this.bus,
       DEFS.traffic.seed + 3,
@@ -177,7 +181,10 @@ export class Game {
     }
     this.updatePolice(dt, now);
     this.peds.update(dt, this.pedContext());
-    if (hit >= DEFS.audio.crash.minImpact) this.bus.emit('vehicle:crashed', { impact: hit });
+    if (hit >= DEFS.audio.crash.minImpact) {
+      const at = player.sample();
+      this.bus.emit('vehicle:crashed', { impact: hit, x: at.x, z: at.z });
+    }
 
     const inAuto = player.activeItem()?.def.carriesCrates ?? false;
     this.missions.update(dt, player.sample(), inAuto ? hit : 0, inAuto);

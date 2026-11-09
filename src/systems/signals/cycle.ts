@@ -22,3 +22,13 @@ export function phaseAt(c: SignalDef['cycle'], t: number, offset: number): Phase
   if (m < c.zGreen + c.yellow + c.xGreen) return { z: 'red', x: 'green' };
   return { z: 'red', x: 'yellow' };
 }
+
+/** Pure: seconds of red left for traffic along `axis` (0 when it is not red). */
+export function redLeft(c: SignalDef['cycle'], t: number, offset: number, axis: 'x' | 'z'): number {
+  const length = cycleLength(c);
+  const m = (((t + offset) % length) + length) % length;
+  // Traffic along x is stopped for the first zGreen + yellow seconds, traffic along z for the rest.
+  const redStart = c.zGreen + c.yellow;
+  if (axis === 'x') return m < redStart ? redStart - m : 0;
+  return m >= redStart ? length - m : 0;
+}
