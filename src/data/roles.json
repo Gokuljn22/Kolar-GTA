@@ -312,7 +312,7 @@
     "jogWander": [50, 100],
     "playStay": [1.5, 3.5],
     "treeEvery": 0.25,
-    "treeEveryFar": 1,
+    "treeEveryFar": 0.5,
     "walkPause": 0.01,
     "walkPauseRange": [0.8, 2],
     "lookRange": 8,
@@ -333,5 +333,10 @@
     "minRedLeft": 3,
     "pairGap": 0.9,
     "pairCatchUp": 1.4
+  },
+  "lod": {
+    "fullRange": 40,
+    "reducedRange": 80,
+    "maxFull": 40
   }
 }

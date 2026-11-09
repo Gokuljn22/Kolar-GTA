@@ -16,6 +16,7 @@ import { PedNav } from './people/nav';
 import { PoiSet } from './people/pois';
 import { Reactions, type Hitter, type ReactionInput } from './people/reactions';
 import { Routine } from './people/routine';
+import { assignLod } from './people/lod';
 import { createAgents } from './people/spawn';
 import { resolveOverlaps, steerBody, type Body, type SteerCfg } from './people/steering';
 import { blockCenters, housedBlocks } from './town/layout';
@@ -50,6 +51,8 @@ const STILL = 0.15;
 const GRID_CELL = 16;
 const SCHEDULE_EVERY = 1;
 const OVERLAP_PASSES = 2;
+/** Far-away people are not checked against neighbours. */
+const NONE: readonly Body[] = [];
 
 /**
  * The town's people. Each has a role, a schedule by game hour and a behaviour tree that decides
@@ -69,6 +72,7 @@ export class PeopleSystem {
   private hour = 7.5;
   private time = 0;
   private scheduleAcc = 0;
+  private readonly lodScratch: { s: Agent; d: number }[] = [];
   private player = { x: 0, z: 0 };
 
   constructor(
@@ -120,6 +124,7 @@ export class PeopleSystem {
     }
 
     const out = this.active;
+    assignLod(out, this.player, this.cfg.roles.lod, this.lodScratch);
     const wake = (a: Agent): void => this.wake(a);
     this.reactions.begin(out, ctx, wake);
     const behavior = this.cfg.roles.behavior;
@@ -129,10 +134,10 @@ export class PeopleSystem {
       } else {
         this.reactions.tick(a, dt, wake);
         this.think(a, dt);
-        this.move(a, dt, out);
+        this.move(a, dt, a.lod === 0 ? NONE : out);
         this.reactions.softPush(a, ctx);
       }
-      updateLook(a, dt, this.time, this.player, behavior);
+      if (a.lod > 0) updateLook(a, dt, this.time, this.player, behavior);
       a.anim = this.animFor(a);
     }
     // Nobody may overlap anybody else or a solid object.
@@ -152,7 +157,7 @@ export class PeopleSystem {
       state: a.anim,
       speed: a.speed,
       lookYaw: a.lookYaw,
-      detail: a.active ? 2 : 0,
+      detail: a.active ? a.lod : 0,
     }));
   }
 
@@ -190,7 +195,8 @@ export class PeopleSystem {
   /** Make a person's behaviour tree run on the very next step. */
   private wake(a: Agent): void {
     a.tree.reset();
-    a.treeAcc = this.cfg.roles.behavior.treeEvery;
+    // Run on the very next step, whatever the person's level of detail.
+    a.treeAcc = this.cfg.roles.behavior.treeEveryFar;
   }
 
   private think(a: Agent, dt: number): void {
@@ -200,7 +206,7 @@ export class PeopleSystem {
       return;
     }
     a.treeAcc += dt;
-    if (a.treeAcc < b.treeEvery) return;
+    if (a.treeAcc < (a.lod === 0 ? b.treeEveryFar : b.treeEvery)) return;
     const ctx: BtCtx = { a, w: this.world, dt: a.treeAcc };
     a.treeAcc = 0;
     a.tree.tick(ctx);
@@ -240,7 +246,7 @@ export class PeopleSystem {
 
   private move(a: Agent, dt: number, others: readonly Body[]): void {
     const b = this.cfg.roles.behavior;
-    const boxes = this.grid.near(a.x, a.z, 2);
+    const boxes = a.lod === 0 ? [] : this.grid.near(a.x, a.z, 2);
     let goal: { x: number; z: number; speed: number } | null = null;
     let facing: number | null = null;
     if (a.state === 'back') {

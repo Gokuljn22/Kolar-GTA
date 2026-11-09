@@ -9,7 +9,7 @@ import type { PedContext } from '../src/systems/PeopleSystem';
 
 const b = DEFS.roles.behavior;
 /** People check the light at the kerb; the zone edge is about this many seconds' walk further on. */
-const KERB_TO_ZONE_SECONDS = 1.6;
+const KERB_TO_ZONE_SECONDS = 2.1;
 const quiet: PlayerInput = {
   drive: { steer: 0, thr: false, brk: false, hb: true },
   run: false,

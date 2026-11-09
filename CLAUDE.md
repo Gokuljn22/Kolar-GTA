@@ -8,4 +8,4 @@ One responsibility per file, < 300 lines. Every system has dispose().
 Write unit tests for pure logic.
 Work style: change only files needed for the task. Show a short plan first,
 then code. End with: how to test + a one-line commit message.
-Status: Phase 4A. Done: G1-G10. Next: playtest + Phase 4B.
+Status: Phase 4A. Done: G1-G10, People upgrade parts 1-5 (bodies, hero, roles, natural movement, LOD). Next: playtest + Phase 4B.

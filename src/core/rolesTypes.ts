@@ -96,7 +96,15 @@ export interface BehaviorCfg {
   treeEveryFar: number;
 }
 
+/** Level-of-detail ranges (m) and the most people who get full animation at once. */
+export interface LodCfg {
+  fullRange: number;
+  reducedRange: number;
+  maxFull: number;
+}
+
 export interface RolesDef {
+  lod: LodCfg;
   behavior: BehaviorCfg;
   counts: Record<RoleName, number>;
   /** Fraction of a commute/bus window over which people start at random. */
