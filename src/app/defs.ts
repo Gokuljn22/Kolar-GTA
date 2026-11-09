@@ -5,6 +5,7 @@ import type { HumanoidDef } from '../core/humanoidTypes';
 import type { MissionDef } from '../core/missionTypes';
 import type { PedDef } from '../core/pedTypes';
 import type { PeopleDef } from '../core/peopleDefTypes';
+import type { RolesDef } from '../core/rolesTypes';
 import type { HeatDef, PoliceDef } from '../core/policeTypes';
 import type { SignalDef } from '../core/signalTypes';
 import type { TownDef } from '../core/townTypes';
@@ -19,6 +20,7 @@ import heatJson from '../data/heat.json';
 import humanoidJson from '../data/humanoid.json';
 import pedJson from '../data/pedestrians.json';
 import peopleJson from '../data/people.json';
+import rolesJson from '../data/roles.json';
 import policeJson from '../data/police.json';
 import signalsJson from '../data/signals.json';
 import playerJson from '../data/player.json';
@@ -41,6 +43,7 @@ export const DEFS = {
   humanoid: humanoidJson as HumanoidDef,
   ped: pedJson as PedDef,
   people: peopleJson as PeopleDef,
+  roles: rolesJson as RolesDef,
   signals: signalsJson as SignalDef,
   heat: heatJson as HeatDef,
   police: policeJson as PoliceDef,

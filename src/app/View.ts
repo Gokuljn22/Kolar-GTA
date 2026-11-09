@@ -91,6 +91,7 @@ export class View {
       [this.townView, this.lamps, this.headlight],
       this.trees,
       this.clouds,
+      game.clock,
       rng,
     );
     const startMax =

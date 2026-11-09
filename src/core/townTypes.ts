@@ -186,6 +186,41 @@ export interface LakeDef {
   steps: { count: number; width: number; depth: number; rise: number; angleDeg: number };
 }
 
+export interface PlacedProp {
+  x: number;
+  z: number;
+  /** Direction it faces: 0 = +z, PI/2 = +x (one of the four directions). */
+  rot: number;
+}
+
+export interface PropsDef {
+  bench: {
+    w: number;
+    d: number;
+    seatH: number;
+    seatT: number;
+    backH: number;
+    color: string;
+    legColor: string;
+  };
+  benches: PlacedProp[];
+  chai: {
+    counter: { w: number; h: number; d: number; color: string };
+    canopy: { w: number; h: number; d: number; y: number; color: string };
+    kettle: { d: number; h: number; color: string };
+    /** Distance in front of the counter where customers stand, and the gap between them. */
+    standOff: number;
+    spacing: number;
+  };
+  chaiStalls: PlacedProp[];
+  pitch: {
+    x: number;
+    z: number;
+    length: number;
+    stump: { d: number; h: number; gap: number; color: string };
+  };
+}
+
 export interface TownDef {
   seed: number;
   start: { x: number; z: number; headingDeg: number };
@@ -202,6 +237,7 @@ export interface TownDef {
   streetlights: StreetlightsDef;
   outskirts: OutskirtsDef;
   lake: LakeDef;
+  props: PropsDef;
   signPoleWidth: number;
   signPoleInset: number;
   signPoleColor: string;

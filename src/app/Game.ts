@@ -16,9 +16,10 @@ import { PlayerSystem } from '../systems/PlayerSystem';
 import { HeatSystem } from '../systems/HeatSystem';
 import { PoliceSystem } from '../systems/PoliceSystem';
 import { SignalSystem } from '../systems/SignalSystem';
-import { PedestrianSystem, type Hitter, type PedContext } from '../systems/PedestrianSystem';
+import { DayClock } from '../systems/DayClock';
+import { PeopleSystem, type Hitter, type PedContext } from '../systems/PeopleSystem';
 import type { Threat } from '../systems/ped/threats';
-import { blockCenters, generateTown } from '../systems/town/layout';
+import { generateTown } from '../systems/town/layout';
 import { buildLanes } from '../systems/traffic/lanes';
 import { fillAabbs } from '../systems/traffic/obstacles';
 import { TrafficSystem } from '../systems/TrafficSystem';
@@ -42,7 +43,8 @@ export class Game {
   readonly foot = new FootSystem(DEFS.character);
   readonly player: PlayerSystem;
   readonly cows: CowSystem;
-  readonly peds: PedestrianSystem;
+  readonly peds: PeopleSystem;
+  readonly clock = new DayClock(DEFS.env.dayLength, DEFS.env.startHour);
   readonly signals: SignalSystem;
   readonly police: PoliceSystem;
   readonly heat: HeatSystem;
@@ -69,13 +71,17 @@ export class Game {
     const rng = mulberry32(DEFS.traffic.seed);
     this.fleet = new Fleet(DEFS.fleet, DEFS.vehicles, this.town.start);
     this.cows = new CowSystem(DEFS.traffic.cows, this.bus, this.town.colliders, rng);
-    this.peds = new PedestrianSystem(
-      DEFS.ped,
-      blockCenters(DEFS.town.roads.lines),
+    this.peds = new PeopleSystem(
+      {
+        roles: DEFS.roles,
+        ped: DEFS.ped,
+        people: DEFS.people,
+        town: DEFS.town,
+        layout: this.town,
+        signals: DEFS.signals,
+      },
       this.bus,
-      this.town.colliders,
-      rng,
-      DEFS.people,
+      DEFS.traffic.seed + 3,
     );
     this.signals = new SignalSystem(DEFS.signals, this.bus);
     this.police = new PoliceSystem(
@@ -144,6 +150,7 @@ export class Game {
     if (input.enter) player.toggle();
 
     const me = player.sample();
+    this.clock.update(dt);
     this.signals.update(dt);
     this.cows.update(dt, me);
     this.traffic.update(dt, me);
@@ -238,7 +245,13 @@ export class Game {
       player.mode === 'walking'
         ? { x: this.foot.x, z: this.foot.z, radius: DEFS.character.radius }
         : null;
-    return { hitter, threats: this.threats, foot };
+    return {
+      hitter,
+      threats: this.threats,
+      foot,
+      hour: this.clock.hour,
+      player: this.player.sample(),
+    };
   }
 
   dispose(): void {
@@ -248,6 +261,7 @@ export class Game {
       this.police,
       this.signals,
       this.peds,
+      this.clock,
       this.player,
       this.foot,
       this.traffic,

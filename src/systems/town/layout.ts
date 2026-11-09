@@ -11,6 +11,7 @@ import type {
 } from '../../core/townTypes';
 import { buildBusStand, buildDhaba, buildMarket, buildPark, buildTemple } from './landmarks';
 import { box, cylinder, flat, toAabb } from './parts';
+import { buildProps } from './props';
 import { buildOutskirts, buildStreetlights } from './scenery';
 import { buildSignals } from './signals';
 import type { SignalDef } from '../../core/signalTypes';
@@ -113,6 +114,18 @@ function lakeCollider(lake: TownDef['lake']): Aabb {
   return { minX: lake.x - r, maxX: lake.x + r, minZ: lake.z - r, maxZ: lake.z + r, round: true };
 }
 
+/** Centres of the blocks that are filled with houses (not the four landmark blocks). */
+export function housedBlocks(def: TownDef): { x: number; z: number }[] {
+  const lm = def.landmarks;
+  const half = def.blocks.size / 2;
+  return blockCenters(def.roads.lines).filter(
+    (c) =>
+      ![lm.market, lm.busStand, lm.temple, lm.park].some(
+        (l) => Math.abs(l.x - c.x) < half && Math.abs(l.z - c.z) < half,
+      ),
+  );
+}
+
 export function generateTown(def: TownDef, signalDef?: SignalDef): TownLayout {
   const rng = mulberry32(def.seed);
   const lm = def.landmarks;
@@ -133,6 +146,7 @@ export function generateTown(def: TownDef, signalDef?: SignalDef): TownLayout {
     ...houses,
     ...lights.poles,
     ...outskirts.trunks,
+    ...buildProps(def.props),
     ...signals.parts,
     ...buildMarket(lm.market),
     ...buildBusStand(lm.busStand),

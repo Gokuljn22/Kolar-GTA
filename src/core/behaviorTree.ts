@@ -7,7 +7,10 @@ export interface BtNode<C> {
 }
 
 /** Leaf that runs a function. The function may return 'running' to keep going next tick. */
-export function action<C>(run: (ctx: C) => Status, onReset: () => void = () => undefined): BtNode<C> {
+export function action<C>(
+  run: (ctx: C) => Status,
+  onReset: () => void = () => undefined,
+): BtNode<C> {
   return { tick: run, reset: onReset };
 }
 
@@ -70,6 +73,23 @@ export function selector<C>(...children: BtNode<C>[]): BtNode<C> {
   };
 }
 
+/**
+ * Runs the child only while the test holds, re-checking it every tick (a sequence would not,
+ * since it resumes at its running child). When the test stops holding the child is reset.
+ */
+export function guard<C>(test: (ctx: C) => boolean, child: BtNode<C>): BtNode<C> {
+  return {
+    tick(ctx) {
+      if (!test(ctx)) {
+        child.reset();
+        return 'failure';
+      }
+      return child.tick(ctx);
+    },
+    reset: () => child.reset(),
+  };
+}
+
 /** Runs a child again and again, forever (always 'running'). A failing child is reset and retried next tick. */
 export function repeat<C>(child: BtNode<C>): BtNode<C> {
   return {
@@ -83,7 +103,11 @@ export function repeat<C>(child: BtNode<C>): BtNode<C> {
 }
 
 /** Picks the child by key each tick, e.g. by activity. Switching key resets the old child. */
-export function branch<C>(key: (ctx: C) => string, children: Readonly<Record<string, BtNode<C>>>, fallback: BtNode<C>): BtNode<C> {
+export function branch<C>(
+  key: (ctx: C) => string,
+  children: Readonly<Record<string, BtNode<C>>>,
+  fallback: BtNode<C>,
+): BtNode<C> {
   let current = '';
   return {
     tick(ctx) {

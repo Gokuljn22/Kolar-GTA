@@ -307,6 +307,15 @@ describe('PoliceSystem in the game', () => {
   });
   it('catching a stopped player fines them and ends the chase', () => {
     const g = new Game();
+    // Start 40 m ahead of a patrol car on its own road, so heat cannot fade before they meet.
+    const p = g.police.cars[0]!.system.current();
+    const sign =
+      Math.abs(p.x + Math.sin(p.h) * 40) < 150 && Math.abs(p.z + Math.cos(p.h) * 40) < 150 ? 1 : -1;
+    g.fleet.items[0]!.system.teleport({
+      x: p.x + Math.sin(p.h) * 40 * sign,
+      z: p.z + Math.cos(p.h) * 40 * sign,
+      h: p.h,
+    });
     g.bus.emit('police:rammed', { x: 0, z: 0 });
     let caught = 0;
     g.bus.on('police:caught', () => caught++);

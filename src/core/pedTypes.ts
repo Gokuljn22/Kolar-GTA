@@ -14,6 +14,14 @@ export interface PedDef {
   /** Share of a body overlap that is resolved by moving the pedestrian when pushed. */
   pushFactor: number;
   idle: { chancePerSecond: number; time: readonly number[] };
+  /** Smooth steering: how quickly people change velocity and turn, and how much room they keep. */
+  steer: {
+    accel: number;
+    turnRate: number;
+    space: number;
+    avoidGain: number;
+    arriveDist: number;
+  };
   flee: {
     vehicleSpeed: number;
     vehicleRange: number;

@@ -1,0 +1,317 @@
+{
+  "counts": {
+    "office": 8,
+    "elder": 6,
+    "kid": 6,
+    "shopper": 6,
+    "chai": 5,
+    "chaiLate": 3,
+    "jogger": 3,
+    "commuter": 4,
+    "vendor": 3
+  },
+  "startSpread": 0.6,
+  "hideDistance": 30,
+  "roles": {
+    "office": {
+      "ages": ["adult"],
+      "bag": true,
+      "speed": [1.5, 1.8],
+      "pairs": 2,
+      "schedule": [
+        {
+          "from": 0,
+          "to": 6.8,
+          "do": "away"
+        },
+        {
+          "from": 6.8,
+          "to": 9.3,
+          "do": "commute",
+          "origin": "home",
+          "target": "office"
+        },
+        {
+          "from": 9.3,
+          "to": 17.2,
+          "do": "away"
+        },
+        {
+          "from": 17.2,
+          "to": 19.7,
+          "do": "commute",
+          "origin": "office",
+          "target": "home"
+        },
+        {
+          "from": 19.7,
+          "to": 24,
+          "do": "away"
+        }
+      ]
+    },
+    "elder": {
+      "ages": ["elderly"],
+      "bag": false,
+      "speed": [1.2, 1.5],
+      "pairs": 1,
+      "schedule": [
+        {
+          "from": 0,
+          "to": 5.5,
+          "do": "away"
+        },
+        {
+          "from": 5.5,
+          "to": 7,
+          "do": "temple"
+        },
+        {
+          "from": 7,
+          "to": 9.5,
+          "do": "bench"
+        },
+        {
+          "from": 9.5,
+          "to": 16,
+          "do": "away"
+        },
+        {
+          "from": 16,
+          "to": 18.5,
+          "do": "bench"
+        },
+        {
+          "from": 18.5,
+          "to": 20,
+          "do": "temple"
+        },
+        {
+          "from": 20,
+          "to": 24,
+          "do": "away"
+        }
+      ]
+    },
+    "kid": {
+      "ages": ["child"],
+      "bag": false,
+      "speed": [1.5, 1.9],
+      "pairs": 0,
+      "schedule": [
+        {
+          "from": 0,
+          "to": 8,
+          "do": "away"
+        },
+        {
+          "from": 8,
+          "to": 17.5,
+          "do": "play"
+        },
+        {
+          "from": 17.5,
+          "to": 19,
+          "do": "loop"
+        },
+        {
+          "from": 19,
+          "to": 24,
+          "do": "away"
+        }
+      ]
+    },
+    "shopper": {
+      "ages": ["adult", "adult", "elderly"],
+      "bag": true,
+      "speed": [1.2, 1.6],
+      "pairs": 1,
+      "schedule": [
+        {
+          "from": 0,
+          "to": 7,
+          "do": "away"
+        },
+        {
+          "from": 7,
+          "to": 19,
+          "do": "shop"
+        },
+        {
+          "from": 19,
+          "to": 24,
+          "do": "away"
+        }
+      ]
+    },
+    "chai": {
+      "ages": ["adult"],
+      "bag": false,
+      "speed": [1.3, 1.6],
+      "pairs": 0,
+      "schedule": [
+        {
+          "from": 0,
+          "to": 6,
+          "do": "away"
+        },
+        {
+          "from": 6,
+          "to": 11,
+          "do": "chat"
+        },
+        {
+          "from": 11,
+          "to": 15,
+          "do": "away"
+        },
+        {
+          "from": 15,
+          "to": 21,
+          "do": "chat"
+        },
+        {
+          "from": 21,
+          "to": 24,
+          "do": "away"
+        }
+      ]
+    },
+    "chaiLate": {
+      "ages": ["adult"],
+      "bag": false,
+      "speed": [1.3, 1.6],
+      "pairs": 0,
+      "schedule": [
+        {
+          "from": 0,
+          "to": 6,
+          "do": "away"
+        },
+        {
+          "from": 6,
+          "to": 11,
+          "do": "chat"
+        },
+        {
+          "from": 11,
+          "to": 15,
+          "do": "away"
+        },
+        {
+          "from": 15,
+          "to": 23.5,
+          "do": "chat"
+        },
+        {
+          "from": 23.5,
+          "to": 24,
+          "do": "away"
+        }
+      ]
+    },
+    "jogger": {
+      "ages": ["adult"],
+      "bag": false,
+      "speed": [2.8, 3.5],
+      "pairs": 0,
+      "schedule": [
+        {
+          "from": 0,
+          "to": 5.5,
+          "do": "away"
+        },
+        {
+          "from": 5.5,
+          "to": 8.5,
+          "do": "jog"
+        },
+        {
+          "from": 8.5,
+          "to": 24,
+          "do": "away"
+        }
+      ]
+    },
+    "commuter": {
+      "ages": ["adult"],
+      "bag": true,
+      "speed": [1.4, 1.8],
+      "pairs": 0,
+      "schedule": [
+        {
+          "from": 0,
+          "to": 6,
+          "do": "away"
+        },
+        {
+          "from": 6,
+          "to": 10,
+          "do": "busstop"
+        },
+        {
+          "from": 10,
+          "to": 16,
+          "do": "away"
+        },
+        {
+          "from": 16,
+          "to": 20,
+          "do": "busstop"
+        },
+        {
+          "from": 20,
+          "to": 24,
+          "do": "away"
+        }
+      ]
+    },
+    "vendor": {
+      "ages": ["adult", "elderly"],
+      "bag": false,
+      "speed": [1.2, 1.5],
+      "pairs": 0,
+      "schedule": [
+        {
+          "from": 0,
+          "to": 7,
+          "do": "away"
+        },
+        {
+          "from": 7,
+          "to": 20,
+          "do": "vend"
+        },
+        {
+          "from": 20,
+          "to": 24,
+          "do": "away"
+        }
+      ]
+    }
+  },
+  "behavior": {
+    "arrive": 0.45,
+    "waypointReach": 0.9,
+    "crossBoost": 1.25,
+    "lookAhead": 3,
+    "pauseChance": 0.05,
+    "pauseRange": [1, 3],
+    "kidRun": 1.9,
+    "chaseRun": 2,
+    "runUp": 4,
+    "bowlerRun": 2.6,
+    "throwTime": 0.8,
+    "gestureEvery": [2.5, 6],
+    "benchSit": [25, 45],
+    "templeStay": [20, 40],
+    "shopStay": [6, 14],
+    "busDwell": [30, 90],
+    "idleWander": [8, 16],
+    "loopWander": [20, 40],
+    "jogWander": [50, 100],
+    "playStay": [1.5, 3.5],
+    "treeEvery": 0.25,
+    "treeEveryFar": 1
+  }
+}

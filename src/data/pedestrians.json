@@ -26,5 +26,12 @@
     "slide": 4,
     "slideDecay": 4,
     "lieLift": 0.15
+  },
+  "steer": {
+    "accel": 3,
+    "turnRate": 8,
+    "space": 0.35,
+    "avoidGain": 0.6,
+    "arriveDist": 1
   }
 }

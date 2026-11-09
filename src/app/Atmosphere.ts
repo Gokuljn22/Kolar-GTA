@@ -30,9 +30,10 @@ export class Atmosphere {
     private readonly nightTargets: readonly NightTarget[],
     private readonly trees: TreeSway,
     private readonly clouds: CloudView,
+    clock: DayClock,
     rng: () => number,
   ) {
-    this.clock = new DayClock(def.dayLength, def.startHour);
+    this.clock = clock;
     this.weather = new WeatherSystem(bus, def.rain.fadeSeconds);
     this.sky = new EnvironmentView(scene, def);
     this.rain = new RainView(def.particles, rng);
@@ -42,7 +43,6 @@ export class Atmosphere {
   /** dt = 0 while paused. */
   update(dt: number, camera: PerspectiveCamera, focusX: number, focusZ: number): void {
     this.time += dt;
-    this.clock.update(dt);
     this.weather.update(dt);
     this.state = environmentAt(this.def, this.clock.hour, this.weather.amount);
     this.sky.apply(this.state, focusX, focusZ, camera);
@@ -53,7 +53,6 @@ export class Atmosphere {
   }
 
   dispose(): void {
-    this.clock.dispose();
     this.weather.dispose();
     this.sky.dispose();
     this.rain.dispose();
