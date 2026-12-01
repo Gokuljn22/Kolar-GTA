@@ -265,18 +265,18 @@
       "fg": "#ffe9b0"
     },
     {
-      "lines": ["ಕೋಲಾರಕ್ಕೆ ಸ್ವಾಗತ", "WELCOME TO KOLAR"],
+      "lines": ["ಅವನಿ ರಾಮಾಯಣಕ್ಕೆ ಸ್ವಾಗತ", "WELCOME TO AVANI RAMAYANA"],
       "x": 0,
       "y": 8,
       "z": 168,
-      "w": 16,
+      "w": 22,
       "h": 3.5,
       "rotY": 3.14159265,
       "bg": "#124559",
       "fg": "#ffffff"
     },
     {
-      "lines": ["ಕೆರೆ", "KOLAR LAKE"],
+      "lines": ["ಕೆರೆ", "AVANI LAKE"],
       "x": -203,
       "y": 4,
       "z": 58,

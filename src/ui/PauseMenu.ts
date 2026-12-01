@@ -22,7 +22,7 @@ export class PauseMenu {
     const box = document.createElement('div');
     box.className = 'pause-box';
     const title = document.createElement('h2');
-    title.textContent = 'Paused';
+    title.textContent = 'Avani Ramayana – Paused';
     const resume = this.button('Resume', actions.onResume);
     const market = this.button('Back to market', actions.onMarket);
     const hint = document.createElement('div');

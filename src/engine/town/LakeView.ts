@@ -49,7 +49,7 @@ function makeWaterTexture(): CanvasTexture {
   return t;
 }
 
-/** Kolar lake: scrolling water, a stone wall (bund) around it and steps down on the town side. */
+/** The lake: scrolling water, a stone wall (bund) around it and steps down on the town side. */
 export class LakeView {
   readonly group = new Group();
   private readonly texture = makeWaterTexture();

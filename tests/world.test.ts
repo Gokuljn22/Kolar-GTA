@@ -57,7 +57,7 @@ describe('lake', () => {
     game.dispose();
   });
   it('has a Kannada + English lake sign', () => {
-    const sign = DEFS.town.signs.find((s) => s.lines.includes('KOLAR LAKE'));
+    const sign = DEFS.town.signs.find((s) => s.lines.includes('AVANI LAKE'));
     expect(sign?.lines[0]).toBe('ಕೆರೆ');
   });
 });
