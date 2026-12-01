@@ -30,6 +30,7 @@ import autoJson from '../data/vehicles/auto.json';
 import carJson from '../data/vehicles/car.json';
 import mopedJson from '../data/vehicles/moped.json';
 import policeCarJson from '../data/vehicles/police.json';
+import tractorJson from '../data/vehicles/tractor.json';
 import type { ControlMap } from '../engine/input';
 
 /** Every JSON data file, typed once here so the rest of the code never casts. */
@@ -52,10 +53,11 @@ export const DEFS = {
   controls: controlsJson as ControlMap,
   vehicles: {
     auto: autoJson as VehicleDef,
+    tractor: tractorJson as VehicleDef,
     moped: mopedJson as VehicleDef,
     car: carJson as VehicleDef,
   } as Readonly<Record<string, VehicleDef>>,
 } as const;
 
 /** The vehicle the player starts in and returns to from "Back to market". */
-export const START_VEHICLE = 'auto';
+export const START_VEHICLE = 'tractor';

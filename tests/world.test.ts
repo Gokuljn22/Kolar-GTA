@@ -49,7 +49,7 @@ describe('lake', () => {
       s.x += s.vx / 60;
       impact = Math.max(
         impact,
-        collideVehicle(s, DEFS.vehicles.auto!.collision, game.town.colliders),
+        collideVehicle(s, DEFS.vehicles.tractor!.collision, game.town.colliders),
       );
     }
     expect(impact).toBeGreaterThan(5);

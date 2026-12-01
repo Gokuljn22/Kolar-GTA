@@ -76,7 +76,7 @@ describe('vehicles', () => {
     const { moped, car } = DEFS.vehicles;
     expect(moped?.handling).toMatchObject({ maxSpeed: 17, steerRate: 2.9, grip: 8.5 });
     expect(car?.handling).toMatchObject({ maxSpeed: 27, steerRate: 2.0, accel: 10.5 });
-    expect(DEFS.vehicles.auto?.carriesCrates).toBe(true);
+    expect(DEFS.vehicles.tractor?.carriesCrates).toBe(true);
     expect(moped?.carriesCrates).toBe(false);
     expect(car?.carriesCrates).toBe(false);
   });
@@ -102,7 +102,7 @@ describe('Game: get out, walk, get in', () => {
   it('parks the moped and car clear of buildings and each other', () => {
     const g = new Game();
     g.fleet.items.forEach((it, i) => {
-      if (it.id === 'auto') return;
+      if (it.id === 'tractor') return;
       const p = it.system.current();
       const hits = g.town.colliders.filter((c) =>
         circleVsAabb(p.x, p.z, it.def.collision.radius, c),
@@ -117,8 +117,8 @@ describe('Game: get out, walk, get in', () => {
     // Drive away from rest: speed is 0, so F exits right away.
     g.step(1 / 60, press);
     expect(g.player.mode).toBe('walking');
-    const auto = g.fleet.items[g.fleet.indexOf('auto')]!.system.current();
-    const gap = Math.hypot(g.foot.x - auto.x, g.foot.z - auto.z);
+    const tractor = g.fleet.items[g.fleet.indexOf('tractor')]!.system.current();
+    const gap = Math.hypot(g.foot.x - tractor.x, g.foot.z - tractor.z);
     expect(gap).toBeGreaterThan(0.5);
     expect(g.player.prompt()).toContain('Press F to get on');
     // Walk to the moped (-87.6, -16) and board it.
@@ -135,7 +135,7 @@ describe('Game: get out, walk, get in', () => {
     expect(g.player.activeItem()?.id).toBe('moped');
     g.dispose();
   });
-  it('crates only load in the auto', () => {
+  it('crates only load in the tractor', () => {
     const g = new Game();
     const m = DEFS.mission.pickup;
     g.fleet.items[g.fleet.indexOf('moped')]!.system.teleport({ x: m.x, z: m.z, h: 0 });
