@@ -1,5 +1,5 @@
-# Kolar game – rules
-Browser 3D open-world game set in Kolar. I'm a beginner; be brief.
+# Avani Ramayana game – rules
+Browser 3D open-world game (Avani Ramayana) set in Kolar. I'm a beginner; be brief.
 Stack: TypeScript strict, Vite, Three.js, Vitest. No new packages without asking.
 Layers: core → engine → systems → data → ui. Lower layers never import higher.
 Systems talk via EventBus. Services via registry, not singletons.

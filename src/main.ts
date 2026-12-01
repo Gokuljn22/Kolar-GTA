@@ -27,7 +27,7 @@ const debug = new DebugOverlay(HUD_CONFIG.debugSmoothing);
 if (new URLSearchParams(window.location.search).has('debug')) {
   debug.toggle();
   // Lets test scripts reach the game (e.g. to move the player next to people).
-  Object.assign(window, { kolar: { game, view } });
+  Object.assign(window, { avani: { game, view } });
 }
 
 let paused = false;

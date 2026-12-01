@@ -29,7 +29,7 @@ export const CAMERA_CONFIG = {
 } as const;
 
 export const SAVE_CONFIG = {
-  dbName: 'kolar-gta',
+  dbName: 'avani-ramayana',
   storeName: 'save',
   moneyKey: 'money',
   version: 1,
@@ -63,5 +63,5 @@ export const MOUSE_CONFIG = {
   sensitivityMax: 3,
   sensitivityStep: 0.1,
   invertY: false,
-  storageKey: 'kolar-gta.mouse-sensitivity',
+  storageKey: 'avani-ramayana.mouse-sensitivity',
 } as const;
